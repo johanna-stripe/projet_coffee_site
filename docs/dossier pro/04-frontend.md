@@ -115,9 +115,9 @@ Ce que l'audit a trouvé en plus, avec l'état à ce jour :
 
 Le site est une application d'une seule page (SPA) : le HTML initial est presque vide et le contenu est construit par JavaScript. C'est une limite pour le référencement.
 
-Ce qui est fait : une balise `viewport`, des URL lisibles (`/collection-cafe-grain`, `/produit/27`), des titres de pages structurés (`h1`, `h2`), des `alt` sur les images.
+Ce qui est fait : une balise `viewport`, des URL lisibles (`/collection-cafe-grain`, `/produit/27`), des titres de pages structurés (`h1`, `h2`), des `alt` sur les images. Dans `index.html`, j'ai remplacé le `<title>` par défaut de Vite (« frontend ») par un titre qui nomme la boutique et ce qu'elle vend, ajouté une `<meta name="description">` d'environ 150 caractères (la longueur que Google affiche en entier) et passé `lang="en"` à `lang="fr"`, pour que les lecteurs d'écran prononcent le texte en français.
 
-Ce qui manque : le `<title>` du fichier `index.html` est encore « frontend » (valeur par défaut de Vite) et il n'y a pas de `<meta name="description">`. Ce sont deux lignes à écrire et ce sont les premières que je corrigerai. Pour aller plus loin il faudrait un titre et une description différents par page (par exemple avec `react-helmet-async`), un `sitemap.xml`, et réfléchir à un rendu côté serveur si le référencement devient un vrai enjeu.
+Ce qui manque : le titre et la description sont les mêmes sur toutes les pages, alors qu'une fiche produit devrait avoir les siens (par exemple avec `react-helmet-async`). Il faudrait aussi un `sitemap.xml`, et réfléchir à un rendu côté serveur si le référencement devient un vrai enjeu.
 
 ---
 
