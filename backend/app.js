@@ -26,7 +26,7 @@ app.use(express.json());
 //express.json() → dit à Express de lire automatiquement le JSON envoyé dans les requêtes (le req.body)
 
 app.use(cors({
-    origin: 'http://localhost:5173',
+    origin: process.env.CLIENT_URL || 'http://localhost:5173', //adresse du frontend autorisée, lue dans le .env
     credentials: true //essentiel pour utiliser withCredentials dans axios et donc dire d'inclure les cookies dans les requêtes
 }));
 
