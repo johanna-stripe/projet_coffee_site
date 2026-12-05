@@ -29,3 +29,8 @@ export const insertReview = async (review) => {
     const result = await reviews().insertOne(review)
     return result.insertedId
 }
+
+//========================DELETE REVIEWS OF A USER=========================
+export const deleteReviewsByUserId = async (userId) => {
+    return await reviews().deleteMany({userId})
+}

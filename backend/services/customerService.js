@@ -10,10 +10,13 @@ import {
     modifyByPatchCustomer,
     modifyByPatchCustomerAddress,
     //DELETE
-    deleteCustomerById,
+    findAccountByCustomerId,
+    anonymizeCustomerAccount,
     deleteCustomerAddressById, findCustomerByUserId,
     setDefaultCustomerAddress,
 } from "../models/customerModel.js";
+import {deleteReviewsByUserId} from "../models/reviewModel.js";
+import {comparePassword} from "../security/helper/passwordUtiles.js";
 
 import {
     normalizeText,
@@ -179,11 +182,22 @@ export const modifyCustomerAddressByPatch = async (customerId, addressId, change
 }
 
 
-//==================DELETE CUSTOMER=====================
-export const deleteByIdCustomer = async (customerId) => {
-    const results = await deleteCustomerById(customerId)
-    if (!results || results.affectedRows === 0) throw errorBuilder('Not found',404)
-    return results
+//==================DROIT À L'EFFACEMENT (RGPD)=====================
+export const deleteAccount = async (customerId, requester, password) => {
+    const account = await findAccountByCustomerId(customerId)
+    if (!account) throw errorBuilder('Not found', 404)
+    // sinon le site pourrait se retrouver sans administrateur
+    if (account.role === 'ADMIN') throw errorBuilder('An admin account cannot be deleted', 403)
+
+    // un client confirme avec son mot de passe : un cookie volé ou un écran laissé ouvert ne suffit pas
+    if (requester.role !== 'ADMIN') {
+        if (typeof password !== 'string' || !password) throw errorBuilder('Password is required', 400)
+        if (!await comparePassword(password, account.password)) throw errorBuilder('Wrong password', 403)
+    }
+
+    // MongoDB d'abord : s'il est en panne, rien n'est effacé et la demande peut être refaite
+    if (account.user_id) await deleteReviewsByUserId(account.user_id)
+    await anonymizeCustomerAccount(account)
 }
 
 //==================DELETE CUSTOMER ADDRESS=====================

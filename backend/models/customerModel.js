@@ -15,7 +15,13 @@ import {
     PATCH_CUSTOMER_BY_USER_ID,
     PATCH_CUSTOMER_ADDRESS,
     //DELETE
-    DELETE_CUSTOMER_BY_ID,
+    FIND_ACCOUNT_BY_CUSTOMER_ID,
+    DELETE_CONTACT_MESSAGES_BY_EMAIL,
+    DELETE_CARTS_BY_CUSTOMER_ID,
+    DELETE_UNUSED_ADDRESSES,
+    ANONYMIZE_ADDRESSES,
+    ANONYMIZE_CUSTOMER,
+    DELETE_USER_BY_ID,
     DELETE_CUSTOMER_ADDRESS_BY_ID,
     //ADRESSE PAR DÉFAUT
     UNSET_DEFAULT_ADDRESSES,
@@ -83,10 +89,31 @@ export const modifyByPatchCustomerAddress = async (fields, values) => {
 }
 
 
-//==================DELETE CUSTOMER=====================
-export const deleteCustomerById = async (customerId) => {
-    const [results] = await db.query(DELETE_CUSTOMER_BY_ID, [customerId])
-    return results
+//==================DROIT À L'EFFACEMENT (RGPD)=====================
+export const findAccountByCustomerId = async (customerId) => {
+    const [results] = await db.query(FIND_ACCOUNT_BY_CUSTOMER_ID, [customerId])
+    return results[0] ?? null
+}
+
+// Transaction : tout est effacé, ou rien (pas de compte à moitié supprimé)
+export const anonymizeCustomerAccount = async ({customer_id, user_id, customer_email, email}) => {
+    const connection = await db.getConnection()
+    try {
+        await connection.beginTransaction()
+        await connection.query(DELETE_CONTACT_MESSAGES_BY_EMAIL, [customer_email, email ?? customer_email])
+        await connection.query(DELETE_CARTS_BY_CUSTOMER_ID, [customer_id])
+        await connection.query(DELETE_UNUSED_ADDRESSES, [customer_id, customer_id, customer_id])
+        await connection.query(ANONYMIZE_ADDRESSES, [customer_id])
+        // la fiche est détachée du compte AVANT de supprimer celui-ci (clé étrangère)
+        await connection.query(ANONYMIZE_CUSTOMER, [`deleted-${customer_id}@anonymous.invalid`, customer_id])
+        if (user_id) await connection.query(DELETE_USER_BY_ID, [user_id])
+        await connection.commit()
+    } catch (error) {
+        await connection.rollback()
+        throw error
+    } finally {
+        connection.release()
+    }
 }
 
 //==================DELETE CUSTOMER ADDRESS=====================
