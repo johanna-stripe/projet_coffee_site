@@ -92,15 +92,15 @@ const ProductHeader = ({categoryId}) => {
                     <img className="product-header__image" src={header.image} alt=""/>
 
                     <div className="product-header__content">
-                        <h4 className="product-header__subtitle">{header.subtitle}</h4>
+                        <p className="product-header__subtitle">{header.subtitle}</p>
                         <h1 className="product-header__title">{header.title}</h1>
                         <p className="product-header__description">{header.description}</p>
                     </div>
                 </header>
                 <div className="product-header2 flex gap-80px m-top-100px m-bottom-60px">
                     <div className="m-left-50px">
-                    <h4 className="product-header2__subtitle">{header2.subtitle}</h4>
-                    <h1 className="product-header2__title">{header2.title}</h1>
+                    <p className="product-header2__subtitle">{header2.subtitle}</p>
+                    <h2 className="product-header2__title">{header2.title}</h2>
                     </div>
                     <p className="product-header2__description m-right-50px">{header2.description}</p>
                 </div>

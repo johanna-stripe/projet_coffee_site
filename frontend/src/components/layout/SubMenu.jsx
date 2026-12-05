@@ -122,13 +122,13 @@ const SubMenu = ({isOpen, category, top, left, gap, inline = false, onNavigate})
             <div className="submenu-inline" onClick={(e) => e.stopPropagation()}>
                 {filtered.map((subMenu) => (
                     <div key={subMenu.category} className="submenu-inline__group">
-                        <h4 className="m-0">
+                        <p className="m-0 font-bold">
                             {subMenu.path ? (
                                 <a href={subMenu.path} className="c-secondary text-decoration-none">
                                     {subMenu.category}
                                 </a>
                             ) : subMenu.category}
-                        </h4>
+                        </p>
                         {subMenu.subCategories.map((sub) => renderSubCategory(subMenu, sub))}
                     </div>
                 ))}
@@ -153,7 +153,8 @@ const SubMenu = ({isOpen, category, top, left, gap, inline = false, onNavigate})
             >
                     {filtered.map((subMenu) => (
                         <div key={subMenu.category}>
-                            <h4 className="submenu">
+                            {/* pas un titre : un menu ne doit pas perturber la liste des titres de la page */}
+                            <p className="submenu font-bold">
                                 {subMenu.path ? (
                                     <a
                                         href={subMenu.path}
@@ -162,7 +163,7 @@ const SubMenu = ({isOpen, category, top, left, gap, inline = false, onNavigate})
                                         {subMenu.category}
                                     </a>
                                 ) : subMenu.category}
-                            </h4>
+                            </p>
                             {subMenu.subCategories.map((sub) => renderSubCategory(subMenu, sub))}
                         </div>
                     ))}

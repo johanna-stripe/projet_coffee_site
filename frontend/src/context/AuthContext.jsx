@@ -130,14 +130,3 @@ export const AuthProvider = ({children}) => {
 export const useAuth = () => {
     return useContext(AuthContext)
 }
-/*
-C'est un hook personnalisé qui simplifie l'usage du contexte. Sans lui, dans chaque composant tu devrais écrire :
-import { useContext } from 'react';
-import { AuthContext } from '../context/AuthContext';
-const { user, login } = useContext(AuthContext);
-
-Avec useAuth, c'est plus court et plus lisible :
-import { useAuth } from '../context/AuthContext';
-const { user, login, isAuthenticated } = useAuth();
-*/
-

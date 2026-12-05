@@ -72,10 +72,9 @@ En relisant mon code avec la liste des exigences de sécurité, j'ai trouvé des
 |---|---|---|
 | 1 | **Corriger les failles de la partie 3** : propriété des commandes et du profil, total recalculé côté serveur, codes d'erreur d'authentification, secrets hors de Git | Sécurité avant fonctionnalités |
 | 2 | **Aligner le déploiement** : variables d'environnement, CORS, port MySQL, attente du test de santé, script d'initialisation de la base | Pour qu'un `docker compose up` marche sur une machine neuve |
-| 3 | **Panier → commande** : écran de validation avec choix d'adresse, table `order_item` qui garde le prix d'achat, paiement délégué à un prestataire certifié (Stripe) | Le site vend enfin quelque chose |
-| 4 | **Recherche** par mot-clé avec requête paramétrée et affichage échappé | Story V4 |
+| 3 | **Paiement réel** : la commande, le choix d'adresse, de livraison et de paiement et la table `order_item` sont faits ; il reste à déléguer le paiement à un prestataire certifié (Stripe), à passer la commande en `paid` à la confirmation du prestataire, et à envoyer un email de confirmation | Aujourd'hui le paiement est fictif |
 | 5 | **Pages légales** : mentions légales, confidentialité, cookies, suppression de compte | Obligation RGPD |
-| 6 | **Administration** : écrans pour produits, marques, catégories, utilisateurs, statuts de commande | L'API est prête, il manque l'interface |
+| 6 | **Administration, suite** : journal des actions d'un admin (qui a changé quoi), export des commandes en CSV, double authentification pour les admins (story A12), envoi par email du mot de passe temporaire à la création d'un utilisateur | Les écrans sont faits ; il reste l'audit et le confort |
 | 7 | **Qualité** : tests (Jest, Postman exportés), variables CSS et échelle d'espacement, accessibilité (focus, contrastes), `title` et `description` par page | Dette technique repérée par l'audit |
 | 8 | **Plus tard** : mot de passe oublié, email de confirmation, double authentification pour les admins, sauvegardes planifiées de la base | Stories V11, C16, A12, A14 |
 
@@ -94,8 +93,9 @@ En relisant mon code avec la liste des exigences de sécurité, j'ai trouvé des
 | Maquettes desktop et mobile | `docs/mockups/` |
 | Prompts Figma | `docs/Prompt_Figma_*.md` |
 | Audit d'accessibilité et de design | `docs/audit-hallmark.md` |
-| Migrations SQL | `database/` |
-| Jeu de données | `coffee_tea_infusion_insert.sql` |
+| Schéma de la base (14 tables) | `database/schema.sql` |
+| Jeu de données du catalogue | `database/seed.sql` |
+| Migrations SQL (historique des évolutions) | `database/migration_*.sql` |
 | Docker | `docker-compose.yml`, `backend/Dockerfile`, `frontend/Dockerfile`, `frontend/nginx.conf` |
 | Tests | `backend/test/` |
 
@@ -128,6 +128,7 @@ Préfixe : `/api/v1`. « Connecté » = cookie `token` valide. « Propriétaire 
 | POST | `/cart/:customer_id` | propriétaire |
 | PATCH | `/cart/:cart_id/product/:product_id` | propriétaire |
 | DELETE | `/cart/:cart_id/customer/:customer_id`, `/cart/:cart_id/product/:product_id` | propriétaire |
+| GET | `/order` (toutes les commandes) | ADMIN |
 | GET | `/order/:customer_id`, `/order/detail/:order_id` | connecté (propriété à ajouter) |
 | POST | `/order/:customer_id` | connecté (propriété à ajouter) |
 | PATCH | `/order/:id` | ADMIN |
@@ -145,7 +146,7 @@ Préfixe : `/api/v1`. « Connecté » = cookie `token` valide. « Propriétaire 
 ## Annexe 4. À joindre avant le rendu
 
 - [ ] Captures d'écran marquées `[CAPTURE]` dans chaque partie
-- [ ] Schéma SQL exporté (`database/schema.sql`)
+- [x] Schéma SQL exporté (`database/schema.sql`) et jeu de données (`database/seed.sql`)
 - [ ] Collection Postman exportée et résultats du plan de tests (partie 5)
 - [ ] Sortie de `npm run test:coverage`
 - [ ] Sortie de `npm audit` (back-end et front-end)

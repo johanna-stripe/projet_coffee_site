@@ -2,22 +2,24 @@ import React from 'react';
 import {Link} from "react-router-dom";
 import {productPath} from "../../routes/paths.js";
 
-const ProductCard = ({product}) => {
+// headingLevel : le niveau de titre dépend de la page (h2 sous un h1, h3 sous un h2)
+const ProductCard = ({product, headingLevel: Heading = "h2"}) => {
     return (
         <article className="product-card">
             <div className="product-card__media">
-                <Link to={productPath(product.product_id)} className="product-card__link">
+                {/* même destination que le nom : on évite d'annoncer deux fois le lien */}
+                <Link to={productPath(product.product_id)} className="product-card__link" tabIndex={-1} aria-hidden="true">
                     <img
                         className="product-card__image"
                         src={product.product_image_url}
-                        alt={product.product_name}
+                        alt=""
                     />
                 </Link>
                 <span className="product-card__badge flex flex-direction-column">{product.category_name}</span>
                 <div className="product-card__actions">
                     {/* la quantité et l'ajout au panier se font sur la fiche produit (ProductDetail) */}
                     <Link to={productPath(product.product_id)} className="product-card__button">
-                        Ajouter au panier
+                        Ajouter au panier<span className="sr-only"> : {product.product_name}</span>
                     </Link>
                 </div>
             </div>
@@ -38,11 +40,11 @@ const ProductCard = ({product}) => {
                     )}
                 </div>
                 <p className="product-card__brand">{product.brand_name}</p>
-                <h2 className="product-card__name">
+                <Heading className="product-card__name">
                     <Link to={productPath(product.product_id)} className="product-card__link">
                         {product.product_name}
                     </Link>
-                </h2>
+                </Heading>
                 <p className="product-card__description">{product.product_description}</p>
 
                 <div className="product-card__footer">

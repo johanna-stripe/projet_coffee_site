@@ -10,7 +10,7 @@
     margin-bottom: 24px;
 }
 
-.admin-users-header h3 {
+.admin-users-header h1 {
     margin-top: 0;              /* retire la marge par défaut du titre, qui s'ajoutait au padding */
 }
 

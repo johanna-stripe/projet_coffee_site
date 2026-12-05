@@ -70,6 +70,18 @@ Chaque ligne correspond à une exigence de sécurité de `docs/user-stories.md`.
 | T13 | Hash jamais renvoyé | `GET /auth/me` | pas de champ `password` | absent de `req.user` | [À REMPLIR] |
 | T14 | En-têtes de sécurité | n'importe quelle réponse | présence des en-têtes `helmet` | présents | [À REMPLIR] |
 
+### Tests automatisés de l'administration
+
+En plus des tests Postman, trois fichiers de tests d'intégration (Jest + Supertest, dans `backend/test/integration/`) vérifient les règles de l'espace admin. Ils se lancent avec `npm test`.
+
+| Fichier | Ce qu'il vérifie |
+|---|---|
+| `adminProducts.test.js` | un visiteur reçoit 401 et un client 403 sur la création, la modification et la suppression ; un admin crée un produit valide (201) et la sous-table du bon type est remplie ; le type vient de la base ; un produit inexistant renvoie 404 ; un produit déjà commandé n'est pas supprimé (409) |
+| `adminCatalog.test.js` | catégories : suppression refusée si elle contient des produits ou des sous-catégories (409), parent invalide (400), pas son propre parent ; marques : suppression refusée si des produits y sont rattachés (409), marque inexistante (404) ; un client reçoit 403 |
+| `userSelfProtection.test.js` | un admin ne peut pas changer son propre rôle ni se désactiver, mais peut le faire pour un autre ; un client ne peut pas changer de rôle, modifier le compte d'un autre, se donner le rôle ADMIN ni changer sa date d'inscription (champ ignoré) ; un admin peut corriger l'identifiant et la date d'un autre utilisateur |
+
+Ces tests couvrent surtout les cas où l'interface laisserait passer quelque chose que le serveur doit refuser : ce sont eux qui prouvent que la sécurité ne repose pas sur le front.
+
 Les lignes T4, T8 et T9 sont celles où mon API ne fait pas encore ce qu'elle devrait. Je les garde dans le plan exprès : un test qui échoue est utile, il montre ce qu'il reste à corriger.
 
 [CAPTURE : écrans Postman de T1, T5, T7, T8 et T14. Sur T5, montre bien la réponse `Too many connection attempts. Retry later`.]
@@ -189,13 +201,15 @@ Les points à retenir :
    docker compose logs backend
    ```
    Le journal du back-end doit afficher « Hey, your serveur is running on port 8800 ».
-5. **Créer les tables et charger les données** (voir la remarque ci-dessous) :
+5. **Créer les tables et charger les données.** Rien à faire : au premier démarrage, MySQL exécute tout seul `database/schema.sql` (les 14 tables) puis `database/seed.sql` (le catalogue : 144 produits, stock à 50), grâce au montage dans `/docker-entrypoint-initdb.d/`. Attendre environ une minute que MySQL ait fini, puis vérifier :
    ```bash
-   docker exec -i coffee-site-mysql mysql -u<utilisateur> -p<mot de passe> <base> < database/schema.sql
-   docker exec -i coffee-site-mysql mysql -u<utilisateur> -p<mot de passe> <base> < coffee_tea_infusion_insert.sql
+   docker exec -it coffee-site-mysql mysql -uroot -p -e "USE coffee_site_project; SHOW TABLES; SELECT COUNT(*) FROM product;"
    ```
+   Le mot de passe est `MYSQL_ROOT_PASSWORD` du `.env`. On doit voir 14 tables et 144 produits. Si le volume existait déjà (une base d'un essai précédent), les scripts ne sont **pas rejoués** : repartir d'une base neuve avec `docker compose down -v` puis `docker compose up -d`.
+
+   Il n'y a ni compte, ni client, ni commande dans le jeu de données : le compte administrateur se crée à part après l'installation.
 6. **Ouvrir** `http://localhost:3000` pour le site et `http://localhost:8800` pour tester l'API (la page d'accueil de l'API répond « This is the backend of 'Le Temps d'une tasse' website »).
-7. **Arrêter** : `docker compose down` (les données restent). `docker compose down -v` supprime aussi le volume, donc la base.
+7. **Arrêter** : `docker compose down` (les données restent). `docker compose down -v` supprime aussi le volume, donc la base du conteneur : au prochain `up`, elle est recréée à neuf par `schema.sql` et `seed.sql`. À ne jamais lancer sur une base dont on veut garder les données.
 
 **Mettre à jour les images** après une modification du code :
 
@@ -213,15 +227,14 @@ Je préfère lister les écarts que j'ai repérés en relisant mes fichiers de d
 
 | Écart | Détail | Correction |
 |---|---|---|
-| Nom de la variable de base | `docker-compose.yml` donne `DB_NAME` au back-end, mais `config/database.js` lit `DB_DATABASE` | Aligner les deux noms |
-| Port MySQL vu du back-end | Le compose donne `DB_PORT: 3308`. C'est le port ouvert sur ma machine, pas celui du réseau Docker, où MySQL écoute sur 3306 | `DB_PORT: 3306` |
 | Adresse de l'API en dur | `axiosConfig.js` appelle `http://localhost:8800`. `REACT_APP_API_URL` du compose n'est lue par rien, et une variable Vite se fixe **au moment du build**, pas au démarrage | `VITE_API_URL` passée en `ARG` au build |
 | CORS en dur | `app.js` n'autorise que `http://localhost:5173` (le serveur de développement de Vite), pas `http://localhost:3000` (le site dans Docker) | Lire `CLIENT_URL` |
 | Attente de MySQL | `depends_on: condition: service_started` n'attend pas que MySQL soit prêt, alors qu'un test de santé existe | `condition: service_healthy` |
-| Base vide au premier lancement | Aucun script d'initialisation n'est monté dans MySQL | Mettre `schema.sql` et le jeu de données dans `/docker-entrypoint-initdb.d/` |
 | Conteneur en `root` | Le back-end tourne avec l'utilisateur par défaut | `USER node` dans le Dockerfile |
 | `localhost` dans `nginx.conf` | Sans conséquence ici, à adapter avec un nom de domaine | |
 | HTTPS | Aucun. En production, `secure: true` sur le cookie exige HTTPS | Nginx ou un proxy avec un certificat (Let's Encrypt) |
+
+Trois écarts de la première version sont corrigés depuis : le nom de la variable de base (`DB_DATABASE`), le port MySQL vu du back-end (3306 sur le réseau Docker) et la base vide au premier lancement (`schema.sql` et `seed.sql` sont montés dans `/docker-entrypoint-initdb.d/`). Un point reste vrai et explique pourquoi le site Docker (port 3000) ne fonctionne pas encore : l'adresse de l'API et le CORS sont écrits en dur pour le serveur de développement (5173, 8800).
 
 Le cookie du jeton est marqué `secure` seulement quand `NODE_ENV === 'production'`. En local, en HTTP, il fonctionne ; en production, il faudra le HTTPS, sinon le navigateur refusera de le renvoyer.
 

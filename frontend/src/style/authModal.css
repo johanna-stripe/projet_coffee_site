@@ -1,5 +1,26 @@
+/* place sous les onglets : le cadre de focus n'est plus coupé */
+.auth-tabs { padding-bottom: 12px; }
+
+/* écran peu haut : la fenêtre défile au lieu de dépasser */
+.auth-modal:not(.account-modal) {
+    max-height: 92vh;
+    overflow-y: auto;
+}
+
+/* la croix de la fenêtre de connexion est posée sur le fond foncé */
+.auth-modal:not(.account-modal) .auth-close {
+    color: var(--color-accent-on-dark);
+    --focus-color: var(--color-accent-on-dark);
+}
+
+.auth-header .c-tertiary {
+    color: var(--color-accent-on-dark);
+}
+
 .auth-tab-active{
     opacity: 1;
+    text-decoration: underline; /* l'onglet actif ne se repère pas qu'à la transparence (RGAA 3.1) */
+    text-underline-offset: 6px;
 }
 
 .auth-overlay {
@@ -9,11 +30,15 @@
 
 .form-placeholder::placeholder{
     color: var(--color-tertiary);
-    opacity: 0.5;
+    opacity: 1;
+}
+
+/* les champs ont besoin d'un contour pour être repérés (RGAA 3.3) */
+.auth-input {
+    border-bottom: 1px solid var(--color-tertiary) !important; /* un simple soulignement suffit à repérer le champ */
 }
 
 .auth-toggle-password {
     position: absolute;
-    top: 40%;
     right: 8px;
 }

@@ -98,7 +98,7 @@ La maquette 07 (sous-menus) a été modifiée dans le dépôt récemment et le f
 
 Je suis partie des user stories pour lister les « choses » dont le site a besoin (utilisateur, client, adresse, produit, catégorie, marque, panier, commande), puis j'ai posé les relations et les cardinalités.
 
-> **Remarque sur la source.** Le script initial de création des tables n'est pas dans le dépôt : j'ai créé la base à la main avant d'écrire les migrations. Le schéma ci-dessous est reconstitué à partir des requêtes SQL du back-end (`backend/constantes/`) et des migrations (`database/`). [À FAIRE : exporter le schéma réel avec `mysqldump --no-data` et le placer dans `database/schema.sql`. C'est aussi ce que je dois mettre en annexe.]
+> **Remarque sur la source.** J'ai d'abord créé la base à la main, puis écrit des migrations pour la faire évoluer : le dépôt n'avait donc aucun script de création complet. Je l'ai ajouté plus tard en exportant le schéma réel avec `mysqldump --no-data` : c'est `database/schema.sql`. J'avais d'abord écrit le schéma ci-dessous (MLD, types, contraintes) de mémoire. Je l'ai ensuite relu en le comparant à ce fichier et corrigé là où il se trompait. Les fichiers `migration_*.sql` restent là pour garder l'historique des évolutions.
 
 ### MCD (modèle conceptuel)
 
@@ -148,8 +148,9 @@ category (PK category_id, category_name, FK parent_id [nullable → category])
 
 brand (PK brand_id, brand_name)
 
-product (PK product_id, FK category_id → category, FK brand_id [nullable → brand],
-         product_name, product_description, product_image_url, price, stock)
+product (PK product_id, FK category_id → category, FK brand_id → brand,
+         product_name, product_description, product_image_url, price, stock,
+         created_at, updated_at)
 
 coffee_tea_infusion (PK/FK product_id → product, origin, roast, grind_type, intensity, weight)
 
@@ -163,36 +164,86 @@ cart_item (PK/FK cart_id → cart, PK/FK product_id → product, quantity)
 
 order (PK order_id, FK customer_id → customer,
        FK shipping_address_id → customer_address, FK billing_address_id → customer_address,
-       order_number, order_date, order_total_price, order_status, payment_method, shipping_cost)
+       order_number, order_date, order_total_price, order_status, payment_method,
+       shipping_method, shipping_cost)
+
+order_item (FK order_id → order, FK product_id → product, quantity, unit_price)
 ```
 
-**Côté physique.** Le SGBD est MySQL 8.4. Types et contraintes principaux :
+**Côté physique.** Le SGBD est MySQL : la version 8.4 dans Docker, et la 8.0 sur mon poste de développement (la même structure fonctionne sur les deux). Toutes les tables sont en InnoDB, en `utf8mb4`, ce qui accepte les accents et les emojis. Voici les types et contraintes qui comptent, relevés dans `schema.sql` :
 
-| Table | Colonne | Type | Contrainte |
+| Table | Colonne | Type réel | Contrainte |
 |---|---|---|---|
-| users | user_id | INT | clé primaire, auto-incrément |
-| users | email | VARCHAR | unique, non nul |
-| users | password | VARCHAR | non nul, contient le hash bcrypt |
-| users | role | VARCHAR | `USER` ou `ADMIN` |
-| users | is_active | BOOLEAN | `TRUE` par défaut |
-| customer | user_id | INT | unique, nullable, clé étrangère vers users |
+| users | user_id | INT UNSIGNED | clé primaire, auto-incrément |
+| users | username | VARCHAR(100) | non nul |
+| users | email | VARCHAR(155) | unique, non nul |
+| users | password | VARCHAR(255) | non nul, contient le hash bcrypt |
+| users | role | ENUM('USER','ADMIN') | `USER` par défaut |
+| users | is_active | TINYINT(1) | 1 par défaut (compte actif) |
+| users | created_at, updated_at | TIMESTAMP | remplis par MySQL, `updated_at` se met à jour seul |
+| customer | user_id | INT UNSIGNED | unique, nullable (un invité n'a pas de compte), clé étrangère vers users |
 | customer | first_name, last_name | VARCHAR(150) | non nul |
+| customer | customer_email | VARCHAR(100) | unique, non nul |
+| customer | phone | VARCHAR(100) | nullable |
 | customer | birth_date | DATE | nullable |
 | customer_address | is_default | TINYINT(1) | non nul, 0 par défaut |
-| product | price | DECIMAL | non nul |
-| cart_item | (cart_id, product_id) | INT, INT | clé primaire composée |
-| coffee_tea_infusion | intensity, weight | DECIMAL | intensité de 0 à 10 dans le jeu de données |
+| customer_address | street, city, postcode, country | VARCHAR | non nul |
+| product | price | DECIMAL(10,2) | non nul |
+| product | stock | INT | non nul, 0 par défaut |
+| product | brand_id | INT | **non nul** : un produit a toujours une marque |
+| product | updated_at | DATETIME | `ON UPDATE CURRENT_TIMESTAMP` |
+| coffee_tea_infusion | grind_type | ENUM('expresso','filtre','piston','italienne') | nullable (un thé n'a pas de mouture) |
+| coffee_tea_infusion | intensity, weight | DECIMAL(5,2) | nullable |
+| machines | grinder | TINYINT(1) | nullable (présence d'un broyeur) |
+| cart_item | (product_id, cart_id) | INT, INT | clé primaire composée, `quantity` vaut 1 par défaut |
+| order | order_number | VARCHAR(20) | `CMD-AAAA-NNNN` |
+| order | order_status | ENUM('pending','paid','shipped','delivered','cancelled') | `pending` par défaut |
+| order | payment_method | ENUM('card','paypal','transfer') | non nul |
+| order | shipping_method | ENUM('standard','express') | `standard` par défaut |
+| order | order_total_price, shipping_cost | DECIMAL(10,2) | non nul |
+| order_item | (product_id, order_id) | INT, INT | clé primaire composée, `unit_price` DECIMAL(10,2) |
+| contact_message | message | TEXT | non nul |
 
-[À FAIRE : remplacer ce tableau par le `SHOW CREATE TABLE` réel de chaque table, une fois le `mysqldump --no-data` fait. Les longueurs de VARCHAR et les types exacts de `price` et `order_status` doivent venir de la base, pas de ma mémoire.]
+**Les règles de suppression, choisies une par une.** Les clés étrangères n'ont pas toutes le même comportement, et c'est voulu :
 
-**Conventions de nommage.**
+| Clé étrangère | Si on supprime le parent | Pourquoi |
+|---|---|---|
+| `cart`, `cart_item`, `customer_address` → `customer` ou `cart` | **suppression en cascade** | un panier ou une adresse n'a aucun sens sans son propriétaire |
+| `coffee_tea_infusion`, `machines`, `accessories` → `product` | **suppression en cascade** | la ligne de détail suit son produit |
+| `cart_item` → `product` | **suppression en cascade** | un produit supprimé disparaît des paniers |
+| `order_item` → `order` | **suppression en cascade** | les lignes suivent leur commande |
+| `order_item` → `product` | **refusée** | on ne supprime pas un produit déjà vendu (c'est le 409 de l'admin) |
+| `order` → `customer` et adresses | **refusée** | on ne supprime pas l'historique des ventes |
+| `category.parent_id` → `category` | `parent_id` passe à `NULL` | la sous-catégorie ne disparaît pas avec sa catégorie |
+| `product` → `category` et `brand` | **refusée** | d'où les 409 sur la suppression d'une marque ou d'une catégorie |
 
-- **Tables** : `snake_case` au pluriel (ex. `users`, `order_items`).
-- **Champs** : `snake_case` au singulier (ex. `first_name`, `created_at`).
-- **Clés primaires** : `<table>_id` (ex. `product_id`). Une clé étrangère porte le même nom que la clé qu'elle référence (`category_id` dans `product`), sauf quand une table pointe deux fois vers la même (`shipping_address_id` et `billing_address_id` dans `order`).
-- **Booléens** : préfixe `is_` (ex. `is_default`, `is_active`).
+Ces règles sont aussi une conséquence du RGPD : l'`order` → `customer` sans cascade est ce qui rend l'anonymisation nécessaire à la suppression d'un compte (partie 3).
 
-[À FAIRE : vérifier que cette règle reflète bien le schéma. Aujourd'hui, `users`, `machines` et `accessories` sont au pluriel, mais `customer`, `product`, `category`, `brand`, `cart` et `order` sont au singulier, et les dates ne suivent pas toutes le même motif (`created_at`, `order_date`, `cart_creation_date`). Soit je renomme, soit j'écris ici que c'est un écart connu.]
+**Conventions de nommage.** Elles ne sont pas parfaitement uniformes : je décris ce qu'il y a vraiment dans la base, y compris les écarts.
+
+- **Tables** : `snake_case`, **au singulier** pour la plupart (`customer`, `product`, `category`, `brand`, `cart`, `order`, `order_item`). Trois exceptions au pluriel : `users`, `machines` et `accessories`. `order` est un mot réservé de SQL : il faut l'écrire entre accents graves (`` `order` ``) dans toutes les requêtes.
+- **Champs** : `snake_case`, au singulier (`first_name`, `created_at`).
+- **Clés primaires** : `<table>_id` (`product_id`), sauf dans les tables de détail et les tables de liaison, où la clé primaire est une clé étrangère (`product_id` dans `machines`) ou un couple (`product_id`, `cart_id`). Une clé étrangère porte le même nom que la clé qu'elle référence, sauf quand une table pointe deux fois vers la même (`shipping_address_id` et `billing_address_id` dans `order`) ou vers elle-même (`parent_id` dans `category`).
+- **Contraintes** : `fk_<table>_<table liée>` (`fk_order_customer`), ce qui rend les messages d'erreur MySQL lisibles.
+- **Booléens** : préfixe `is_` (`is_default`, `is_active`). Exception : `grinder` dans `machines`.
+- **Dates**, écart connu : `created_at` / `updated_at` dans `users`, `product` et `contact_message`, mais `order_date` dans `order` et `cart_creation_date` dans `cart`. De même, l'email s'appelle `email` dans `users` mais `customer_email` dans `customer`. Je ne les ai pas renommés : chaque renommage toucherait des requêtes dans tout le back-end, pour un gain qui ne justifie pas le risque à ce stade.
+
+### Recréer la base
+
+Un dépôt cloné doit pouvoir démarrer sans que quelqu'un me demande « comment tu as fait ta base ? ». Deux fichiers dans `database/` le permettent :
+
+| Fichier | Contenu |
+|---|---|
+| `schema.sql` | la structure : la base `coffee_site_project` et les 14 tables, exportées avec `mysqldump --no-data` |
+| `seed.sql` | les données du catalogue : 20 marques, 37 catégories, 144 produits avec leurs 3 tables de détail. Les stocks sont tous fixés à 50. |
+
+Dans `docker-compose.yml`, ces deux fichiers sont montés dans `/docker-entrypoint-initdb.d/` sous les noms `01-schema.sql` et `02-seed.sql`. Au premier démarrage, quand le volume est vide, MySQL les exécute **dans l'ordre alphabétique** : les tables d'abord, les données ensuite. Un simple `docker compose up -d` donne donc une base prête, avec un catalogue complet. J'ai vérifié en repartant d'un volume neuf : les 14 tables sont créées.
+
+Trois choses à savoir :
+
+- **Premier démarrage seulement.** Si le volume `mysql_data` existe déjà, les scripts ne sont pas rejoués. Pour repartir de zéro : `docker compose down -v`, qui efface la base **du conteneur**.
+- **Pas de données personnelles dans le dépôt.** `seed.sql` ne contient que le catalogue : ni comptes, ni clients, ni commandes, ni messages. Je les ai volontairement exclus de l'export (`users`, `customer`, `order`, `cart`, `contact_message`, etc.), pour des raisons de RGPD. Un compte administrateur se crée donc à part, après l'installation.
+- **Les droits MySQL ne sont pas dans ces fichiers.** Le compte restreint `coffee_app` (partie 3) est décrit dans le dossier, pas rejoué automatiquement.
 
 ### Les choix que j'assume
 
@@ -200,14 +251,16 @@ order (PK order_id, FK customer_id → customer,
 
 **Un héritage par tables de détail.** Plutôt qu'une seule table `product` avec 20 colonnes dont la moitié vides, les caractéristiques spécifiques sont dans `coffee_tea_infusion`, `machines` et `accessories`, reliées par `product_id`. La lecture du catalogue fait des `LEFT JOIN` vers ces trois tables. Le défaut : la requête est longue et chaque nouveau type de produit demande une nouvelle table.
 
-**`LEFT JOIN` vers la marque.** Une marque est facultative. Avec un `JOIN` simple, un produit sans marque disparaîtrait silencieusement de la liste. J'ai mis un commentaire dans le code pour ne pas me refaire piéger.
+**`LEFT JOIN` vers la marque.** Dans la base, `brand_id` est `NOT NULL` : un produit a toujours une marque. J'ai pourtant gardé un `LEFT JOIN` dans les requêtes, par prudence : avec un `JOIN` simple, un produit dont la marque manquerait un jour disparaîtrait silencieusement de la liste. J'ai mis un commentaire dans le code pour ne pas me refaire piéger. Je l'avais d'abord pensée facultative, c'est le schéma exporté qui m'a corrigée.
 
 **Clé composée sur `cart_item`.** Le couple (panier, produit) est unique. Ça permet d'écrire `INSERT … ON DUPLICATE KEY UPDATE quantity = quantity + VALUES(quantity)` : si le produit est déjà dans le panier, sa quantité augmente au lieu de créer une deuxième ligne.
 
 **Adresse par défaut.** Une colonne `is_default` ajoutée par une seconde migration (`database/migration_default_address.sql`). La migration promeut la plus ancienne adresse de chaque client en adresse par défaut, puis une requête de vérification contrôle qu'il y en a bien une seule par client.
 
-### Ce qui manque au modèle
+### Les lignes de commande
 
-Il n'y a pas de table de lignes de commande (`order_item`). Une commande garde son total, son statut et ses adresses, mais pas la liste détaillée de ce qui a été acheté. Pour une vraie boutique c'est un trou : il faudrait copier le prix et la quantité de chaque produit au moment de l'achat, pour que l'historique ne change pas quand un prix évolue. C'est la première chose que j'ajouterais.
+Une table `order_item` (`order_id`, `product_id`, `quantity`, `unit_price`) garde ce qui a été acheté. Le point important est `unit_price` : le prix du produit **au moment de l'achat** est copié dans la ligne. Si le prix change dans le catalogue le mois suivant, l'historique et le montant d'une commande passée ne bougent pas. La table `order` porte aussi `shipping_method` (`standard` ou `express`) et `shipping_cost`, et deux colonnes sont des `ENUM` (`order_status`, `payment_method`) pour que la base refuse toute autre valeur. Ces évolutions ont leurs migrations : `migration_order_enum_and_number.sql`, `migration_order_number_varchar.sql` et `migration_order_shipping_method.sql`.
+
+Conséquence assumée : un produit présent dans une commande ne peut plus être supprimé (clé étrangère). L'administratrice le met en rupture de stock à la place.
 
 [CAPTURE : le MCD dessiné proprement (Looping, Mocodo ou draw.io) et le diagramme du MLD généré par l'IDE.]

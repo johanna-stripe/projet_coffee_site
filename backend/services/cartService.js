@@ -16,7 +16,6 @@ import {
     normalizeText,
     errorBuilder
 } from "../private methods/privateMethods.js";
-import req from "express/lib/request.js";
 
 //==================GET CART BY CUSTOMER ID=====================
 export const getCartByCustomerId = async (customerId) => {

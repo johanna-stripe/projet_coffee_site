@@ -16,10 +16,13 @@ const Selection = ({selections}) => {
                     className="selection-card flex flex-direction-column align-items-center">
                     <img className="selection-card-img block"
                          src={item.img}
-                         alt={item.alt}/>
+                         alt=""/>
                     <h3 className="c-secondary uppercase m-0 m-bottom-10px">{item.title}</h3>
                     <p className="c-secondary m-0 m-bottom-20px">{item.description}</p>
-                    <Link className="selection-card-btn" to={item.path}>Découvrir</Link>
+                    {/* plusieurs liens « Découvrir » : le complément invisible les distingue (RGAA 6.1) */}
+                    <Link className="selection-card-btn" to={item.path}>
+                        Découvrir<span className="sr-only"> : {item.title}</span>
+                    </Link>
                 </div>
                 ))}
             </div>

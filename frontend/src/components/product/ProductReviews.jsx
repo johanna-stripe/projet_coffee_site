@@ -6,10 +6,14 @@ import '../../style/productReviews.css'
 const formatDate = (date) =>
     new Date(date).toLocaleDateString('fr-FR', {day: 'numeric', month: 'long', year: 'numeric'})
 
+// les étoiles sont dessinées pour les yeux ; le texte caché donne la même information au lecteur d'écran
 const Stars = ({value}) => (
-    <span className="product-reviews__stars" aria-hidden="true">
-        {'★'.repeat(value)}{'☆'.repeat(5 - value)}
-    </span>
+    <>
+        <span className="product-reviews__stars" aria-hidden="true">
+            {'★'.repeat(value)}{'☆'.repeat(5 - value)}
+        </span>
+        <span className="sr-only">Note : {value} sur 5.</span>
+    </>
 )
 
 /*
@@ -27,6 +31,7 @@ const ProductReviews = ({productId}) => {
     const [comment, setComment] = useState('')
     const [submitting, setSubmitting] = useState(false)
     const [formError, setFormError] = useState(null)
+    const [errorField, setErrorField] = useState(null) // champ concerné par l'erreur
 
     useEffect(() => {
         const loadReviews = async () => {
@@ -52,8 +57,15 @@ const ProductReviews = ({productId}) => {
         event.preventDefault()
         setFormError(null)
 
-        if (rating === 0) return setFormError('Choisissez une note de 1 à 5 étoiles')
-        if (comment.trim().length < 3) return setFormError('Votre commentaire est trop court')
+        setErrorField(null)
+
+        const fail = (field, message) => {
+            setErrorField(field)
+            setFormError(message)
+            event.target.querySelector(field === 'rating' ? '.product-reviews__rating button' : '#review-comment').focus()
+        }
+        if (rating === 0) return fail('rating', 'Choisissez une note de 1 à 5 étoiles.')
+        if (comment.trim().length < 3) return fail('comment', 'Votre commentaire est trop court (3 caractères minimum). Exemple : « Très bon café. »')
 
         try {
             setSubmitting(true)
@@ -78,14 +90,15 @@ const ProductReviews = ({productId}) => {
                     <h2 id="product-reviews-title" className="product-reviews__title">Avis clients</h2>
 
                     {reviews.length > 0 && (
-                        <p className="product-reviews__summary" aria-label={`Note moyenne : ${average.toFixed(1)} sur 5`}>
+                        <p className="product-reviews__summary">
+                            <span className="sr-only">Moyenne.</span>
                             <Stars value={Math.round(average)}/>
                             <span>{average.toFixed(1).replace('.', ',')} / 5 · {reviews.length} avis</span>
                         </p>
                     )}
 
-                    {loading && <p>Chargement des avis...</p>}
-                    {loadError && <p>{loadError}</p>}
+                    {loading && <p role="status">Chargement des avis...</p>}
+                    {loadError && <p role="alert">{loadError}</p>}
                     {!loading && !loadError && reviews.length === 0 && (
                         <p className="product-reviews__empty">Aucun avis pour le moment. Soyez le premier à donner le vôtre.</p>
                     )}
@@ -109,7 +122,8 @@ const ProductReviews = ({productId}) => {
                         <form className="product-reviews__form" onSubmit={handleSubmit} noValidate>
                             <p className="product-reviews__label">Donner mon avis</p>
 
-                            <div className="product-reviews__rating" role="group" aria-label="Votre note">
+                            <div className="product-reviews__rating" role="group" aria-label="Votre note (obligatoire)"
+                                 aria-describedby={errorField === 'rating' ? 'review-error' : undefined}>
                                 {[1, 2, 3, 4, 5].map((star) => (
                                     <button
                                         key={star}
@@ -118,7 +132,8 @@ const ProductReviews = ({productId}) => {
                                         aria-label={`${star} étoile${star > 1 ? 's' : ''}`}
                                         aria-pressed={star === rating}
                                         onClick={() => setRating(star)}>
-                                        ★
+                                        {/* étoile pleine ou vide : la différence ne repose pas que sur la couleur */}
+                                        <span aria-hidden="true">{star <= rating ? '★' : '☆'}</span>
                                     </button>
                                 ))}
                             </div>
@@ -126,13 +141,16 @@ const ProductReviews = ({productId}) => {
                             <label htmlFor="review-comment" className="product-reviews__label">Votre commentaire</label>
                             <textarea
                                 id="review-comment"
+                                aria-invalid={errorField === 'comment'}
+                                aria-describedby={errorField === 'comment' ? 'review-error' : undefined}
+                                required
                                 rows="5"
                                 maxLength="1000"
                                 value={comment}
                                 onChange={(event) => setComment(event.target.value)}
                             />
 
-                            {formError && <p className="product-reviews__error" role="alert">{formError}</p>}
+                            {formError && <p id="review-error" className="product-reviews__error" role="alert">{formError}</p>}
 
                             <button type="submit" className="product-reviews__submit" disabled={submitting}>
                                 {submitting ? 'Envoi...' : 'Publier mon avis'}

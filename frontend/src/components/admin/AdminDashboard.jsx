@@ -36,7 +36,7 @@ const fetchList = async (url, pick) => {
 const OrdersPanel = ({title, orders, emptyText, status}) => (
     <section className="admin-dashboard-panel">
         <div className="admin-dashboard-panel-head">
-            <h4>{title}</h4>
+            <h2>{title}</h2>
             {/* « Tout voir » ouvre la page Commandes déjà filtrée sur ce statut */}
             <Link to={`${CLIENT_PATHS.adminOrders}?statut=${status}`}>Tout voir</Link>
         </div>
@@ -144,11 +144,11 @@ const AdminDashboard = () => {
     return (
         <div className="admin-dashboard">
             <div className="admin-dashboard-header">
-                <h3 className="font-size-2em c-secondary m-bottom-5px">Tableau de bord</h3>
+                <h1 className="font-size-2em c-secondary m-bottom-5px">Tableau de bord</h1>
                 <p className="font-size-125em subtitle c-secondary m-0">Ce qui demande votre attention aujourd'hui</p>
             </div>
 
-            {error && <p className="purchase-error">{error}</p>}
+            {error && <p role="alert" className="purchase-error">{error}</p>}
 
             {loaded && !error && (<>
                 <div className="admin-dashboard-tiles">
@@ -174,7 +174,7 @@ const AdminDashboard = () => {
 
                     <section className="admin-dashboard-panel">
                         <div className="admin-dashboard-panel-head">
-                            <h4>À réapprovisionner</h4>
+                            <h2>À réapprovisionner</h2>
                             <Link to={CLIENT_PATHS.adminProducts}>Tout voir</Link>
                         </div>
                         {restock.length === 0 ? (
@@ -200,7 +200,7 @@ const AdminDashboard = () => {
 
                     <section className="admin-dashboard-panel">
                         <div className="admin-dashboard-panel-head">
-                            <h4>Derniers inscrits</h4>
+                            <h2>Derniers inscrits</h2>
                             <Link to={CLIENT_PATHS.adminUsers}>Tout voir</Link>
                         </div>
                         {lastUsers.length === 0 ? (

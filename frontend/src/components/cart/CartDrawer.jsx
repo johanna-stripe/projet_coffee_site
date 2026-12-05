@@ -5,6 +5,7 @@ import {useCart} from "../../context/CartContext.jsx";
 import {useAuth} from "../../context/AuthContext.jsx";
 import {CLIENT_PATHS, productPath} from "../../routes/paths.js";
 import "../../style/cartDrawer.css";
+import useDialog from "../../helper/useDialog.js";
 
 const FREE_SHIPPING_THRESHOLD = 35 // livraison standard offerte dès 35 € (cf. fiche produit)
 
@@ -20,6 +21,8 @@ const CartDrawer = () => {
     const {isAuthenticated} = useAuth()
     const navigate = useNavigate()
 
+    const dialogRef = useDialog(isCartOpen, closeCart)
+
     if (!isCartOpen) return null
 
     // calculés à chaque rendu à partir de items : pas besoin de state
@@ -34,14 +37,17 @@ const CartDrawer = () => {
     return (
         // clic sur le fond sombre = fermeture, comme pour AuthModal
         <div className="cart-overlay" onClick={closeCart}>
-            <aside
+            <div
                 className="cart-drawer"
+                ref={dialogRef}
                 role="dialog"
+                aria-modal="true"
                 aria-label="Mon panier"
+                tabIndex={-1}
                 onClick={(e) => e.stopPropagation()}
                 // stopPropagation : un clic dans le panneau ne doit pas remonter jusqu'au fond et le fermer
             >
-                <header className="cart-drawer__header">
+                <div className="cart-drawer__header">
                     <div>
                         <h2>Mon panier</h2>
                         {isAuthenticated && (
@@ -51,9 +57,9 @@ const CartDrawer = () => {
                         )}
                     </div>
                     <button type="button" aria-label="Fermer le panier" onClick={closeCart}>
-                        <IoClose size={26}/>
+                        <IoClose size={26} aria-hidden="true"/>
                     </button>
-                </header>
+                </div>
 
                 {!isAuthenticated ? (
                     // visiteur : pas de panier à montrer, on l'invite à se connecter
@@ -92,6 +98,7 @@ const CartDrawer = () => {
                             <div
                                 className="cart-shipping__bar"
                                 role="progressbar"
+                                aria-label="Progression vers la livraison offerte"
                                 aria-valuemin={0}
                                 aria-valuemax={FREE_SHIPPING_THRESHOLD}
                                 aria-valuenow={Math.min(subtotal, FREE_SHIPPING_THRESHOLD)}>
@@ -115,14 +122,14 @@ const CartDrawer = () => {
                                         <div className="cart-item__quantity">
                                             <button
                                                 type="button"
-                                                aria-label="Diminuer la quantité"
+                                                aria-label={`Diminuer la quantité de ${item.product_name}`}
                                                 disabled={item.quantity <= 1}
                                                 onClick={() => updateQuantity(item.product_id, item.quantity - 1)}>−
                                             </button>
                                             <span aria-live="polite">{item.quantity}</span>
                                             <button
                                                 type="button"
-                                                aria-label="Augmenter la quantité"
+                                                aria-label={`Augmenter la quantité de ${item.product_name}`}
                                                 disabled={item.quantity >= item.stock}
                                                 onClick={() => updateQuantity(item.product_id, item.quantity + 1)}>+
                                             </button>
@@ -134,7 +141,7 @@ const CartDrawer = () => {
                                             type="button"
                                             aria-label={`Retirer ${item.product_name} du panier`}
                                             onClick={() => removeItem(item.product_id)}>
-                                            <IoClose size={18}/>
+                                            <IoClose size={18} aria-hidden="true"/>
                                         </button>
                                         <p className="cart-item__price">{formatPrice(item.price * item.quantity)}</p>
                                     </div>
@@ -142,7 +149,7 @@ const CartDrawer = () => {
                             ))}
                         </ul>
 
-                        <footer className="cart-drawer__footer">
+                        <div className="cart-drawer__footer">
                             <p className="cart-drawer__line">
                                 <span>Sous-total</span>
                                 <span>{formatPrice(subtotal)}</span>
@@ -165,10 +172,10 @@ const CartDrawer = () => {
                             <button type="button" className="cart-drawer__continue" onClick={closeCart}>
                                 Continuer mes achats
                             </button>
-                        </footer>
+                        </div>
                     </>
                 )}
-            </aside>
+            </div>
         </div>
     )
 }

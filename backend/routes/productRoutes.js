@@ -1,24 +1,18 @@
 //=============================IMPORTS=============================
 import express from "express";
 import {
-    //GET
     getAllProducts, getFullInfoFromProducts,
-    //POST
     createProduct,
-    //PUT
     putProduct,
-    //PATCH
     patchProduct,
-    //DELETE
     deleteProduct,
 } from "../controllers/productController.js";
 import {authenticate} from "../security/middleware/authMiddleware.js";
 import {authorizeRole} from "../security/middleware/roleMiddleware.js";
 
 const router = express.Router();
-// on utiliser .Router pour pouvoir passer d'un fichier à l'autre en MVC
+// on utilise .Router pour pouvoir passer d'un fichier à l'autre en MVC
 // on aurait utilisé juste app = express() si on était en monolitique
-
 
 //===================GET========================
 //Lister les produits — GET /products

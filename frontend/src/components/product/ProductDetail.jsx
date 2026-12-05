@@ -47,7 +47,7 @@ const ProductDetail = ({product, onAddToCart}) => {
             </nav>
 
             <div className="product-detail__layout">
-                <figure className="product-detail__media">
+                <div className="product-detail__media">
                     <div className="product-detail__image-wrapper">
                         <img
                             className="product-detail__image"
@@ -56,10 +56,11 @@ const ProductDetail = ({product, onAddToCart}) => {
                         />
                         {product.roast && <span className="product-detail__badge">{product.roast}</span>}
                     </div>
-                    <figcaption className="product-detail__caption">
+                    {/* un simple paragraphe : cette phrase ne décrit pas l'image, ce n'est pas une légende (RGAA 1.9) */}
+                    <p className="product-detail__caption">
                         Sélectionné et préparé avec soin dans notre atelier en Provence
-                    </figcaption>
-                </figure>
+                    </p>
+                </div>
 
                 <div className="product-detail__info">
                     {product.origin && (
@@ -70,7 +71,8 @@ const ProductDetail = ({product, onAddToCart}) => {
                     <h1 className="product-detail__title">{product.product_name}</h1>
 
                     {rating > 0 && (
-                        <p className="product-detail__rating" aria-label={`Note : ${rating} sur 5`}>
+                        <p className="product-detail__rating">
+                            <span className="sr-only">Note : {rating} sur 5</span>
                             <span className="product-detail__stars" aria-hidden="true">
                                 {'★'.repeat(rating)}{'☆'.repeat(5 - rating)}
                             </span>
@@ -113,7 +115,7 @@ const ProductDetail = ({product, onAddToCart}) => {
                                 disabled={quantity <= 1}
                                 onClick={() => setQuantity((q) => q - 1)}>−
                             </button>
-                            <span aria-live="polite">{quantity}</span>
+                            <span aria-live="polite"><span className="sr-only">Quantité : </span>{quantity}</span>
                             <button
                                 type="button"
                                 aria-label="Augmenter la quantité"
@@ -138,16 +140,16 @@ const ProductDetail = ({product, onAddToCart}) => {
                     {product.brew && (
                         <dl className="product-detail__brew">
                             <div>
-                                <dd>{product.brew.temperature}</dd>
                                 <dt>Température</dt>
+                                <dd>{product.brew.temperature}</dd>
                             </div>
                             <div>
-                                <dd>{product.brew.duration}</dd>
                                 <dt>Durée</dt>
+                                <dd>{product.brew.duration}</dd>
                             </div>
                             <div>
-                                <dd>{product.brew.dosage}</dd>
                                 <dt>Dosage</dt>
+                                <dd>{product.brew.dosage}</dd>
                             </div>
                         </dl>
                     )}

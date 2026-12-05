@@ -28,8 +28,8 @@
 }
 .navBar .searchBar { grid-area: search; }
 .navBar .navBar-actions { grid-area: actions; justify-self: end; min-width: 0; max-width: 100%; }
-/* « Bienvenue Prénom » reste sur une ligne ; un prénom très long est coupé par « … » */
-.navBar .navBar-actions > p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* « Bienvenue Prénom » : un prénom très long passe à la ligne */
+.navBar .navBar-actions > p { overflow-wrap: anywhere; text-align: right; } /* passe à la ligne : rien n'est coupé quand on agrandit le texte */
 .navBar .menu { grid-area: menu; justify-self: center; padding: 20px 60px 20px; }
 /* au scroll (desktop seulement, le mobile a déjà sa barre compacte) : barre compacte
    = logo réduit + recherche + icônes, sans la ligne du menu */
@@ -40,6 +40,7 @@
     .navBar.navBar--scrolled .menu { display: none; }
     .navBar.navBar--scrolled .logo img { height: 74px; }
 }
+.navBar .menu a.menu-button { display: inline-block; color: inherit; text-decoration: none; }
 .navBar .menu ul { padding: 0; margin: 0; } /* le padding par défaut du ul décalerait le centrage */
 
 .searchBar {
@@ -47,6 +48,7 @@
     display: flex;
     align-items: center;
     background-color: rgba(51, 27, 10, 0.08);
+    border: 1px solid transparent; /* devient visible au focus ; au repos, le fond et la loupe repèrent le champ */
     border-radius: 30px;
     padding: 0 20px;
     width: 100%;
@@ -66,6 +68,9 @@
     text-align: left;
 }
 
+/* le champ n'a pas de contour propre : c'est toute la barre qui montre le focus */
+.searchBar:focus-within { border-color: var(--color-tertiary); box-shadow: 0 0 0 1px var(--color-tertiary); }
+
 /* petite croix d'effacement du champ de recherche (native, bleue par défaut) : redessinée en marron */
 .searchBar-input::-webkit-search-cancel-button {
     -webkit-appearance: none;
@@ -78,8 +83,8 @@
 }
 
 .searchBar-input::placeholder {
-    color: var(--color-tertiary);
-    opacity: 0.8;
+    color: var(--color-tertiary-dark); /* contraste suffisant sur le fond du champ (RGAA 3.2) */
+    opacity: 1;
     text-align: left;
 }
 
@@ -97,7 +102,7 @@
     box-shadow: 0 8px 24px rgba(51, 27, 10, 0.15);
     z-index: 10;
     /* environ 5 lignes visibles (104px chacune), au-delà la liste défile */
-    max-height: calc(5 * 104px + 16px);
+    max-height: min(calc(5 * 104px + 16px), 60vh); /* ne dépasse pas d'un petit écran */
     overflow-y: auto;
     scrollbar-width: thin;
     scrollbar-color: var(--color-tertiary) transparent;
@@ -204,7 +209,8 @@
     transition: transform 0.3s ease;
 }
 
-.menu li:hover::after {
+.menu li:hover::after,
+.menu li:focus-within::after {
     transform: scaleX(1);
 }
 

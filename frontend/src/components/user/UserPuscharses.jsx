@@ -48,7 +48,7 @@ const UserPurchases = () => {
 
     const toggle = (id) => setOpenId(openId === id ? null : id);
 
-    if (isLoading) return <p className="font-size-125em c-secondary">Chargement...</p>;
+    if (isLoading) return <p role="status" className="font-size-125em c-secondary">Chargement...</p>;
 
     return (
         <div className="purchases">
@@ -57,7 +57,7 @@ const UserPurchases = () => {
                 <p className="font-size-125em subtitle c-secondary m-0">Historique de vos commandes</p>
             </div>
 
-            {error && <p className="purchase-error">{error}</p>}
+            {error && <p role="alert" className="purchase-error">{error}</p>}
 
             {!error && orders.length === 0 && (
                 <p className="font-size-125em c-secondary">Vous n'avez pas encore passé de commande.</p>
@@ -85,7 +85,7 @@ const UserPurchases = () => {
                                 </span>
                                 <span className="purchase-header-right">
                                     <span className="purchase-total">{formatPrice(order.order_total_price)}</span>
-                                    <FaChevronDown size={12}
+                                    <FaChevronDown size={12} aria-hidden="true"
                                                    className={`purchase-chevron ${isOpen ? 'open' : ''}`}/>
                                 </span>
                             </button>

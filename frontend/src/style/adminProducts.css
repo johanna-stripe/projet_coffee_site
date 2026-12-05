@@ -11,7 +11,7 @@
     margin-bottom: 24px;
 }
 
-.admin-products-header h3 {
+.admin-products-header h1 {
     margin-top: 0;              /* retire la marge par défaut du titre, qui s'ajoutait au padding */
 }
 

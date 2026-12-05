@@ -96,7 +96,7 @@
     display: block;
     margin-top: 5px;
     font-size: 11px;
-    opacity: 0.5;
+    opacity: 0.75;
 }
 
 /* ---------- Carte formulaire ---------- */
@@ -175,7 +175,7 @@
 
 .contact-field input::placeholder,
 .contact-field textarea::placeholder {
-    color: rgba(144, 91, 39, 0.55);
+    color: var(--color-tertiary);
 }
 
 .contact-field input:focus,
@@ -189,7 +189,7 @@
     flex-direction: row;
     align-items: center;
     gap: 10px;
-    font-size: 10px;
+    font-size: 12px; /* le texte du consentement RGPD doit se lire sans effort */
     opacity: 0.85;
     cursor: pointer;
 }
@@ -204,6 +204,24 @@
 
 .contact-consent span {
     line-height: 16px; /* même hauteur que la case : texte et case sur la même ligne */
+}
+
+/* Champ piège pour les robots : sorti de l'écran */
+.contact-honeypot {
+    position: absolute;
+    left: -9999px;
+}
+
+.contact-captcha-reload {
+    align-self: flex-start;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--color-quaternary);
+    font: inherit;
+    font-size: 11px;
+    text-decoration: underline;
+    cursor: pointer;
 }
 
 .contact-error {

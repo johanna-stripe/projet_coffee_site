@@ -131,43 +131,45 @@ const ProductPage = ({categoryId, title}) => {
 
     // une barre de filtre ; le compteur de produits n'apparaît que sur la dernière
     const renderFilterBar = (config, activeIndex, onSelect, showCount) => (
-        <div className="product-filter">
+        <div className="product-filter" role="group" aria-label={config.label}>
             <span className="product-filter__label">{config.label}</span>
             {config.options.map((option, index) => (
                 <button
                     key={option}
                     type="button"
+                    aria-pressed={activeIndex === index}
                     className={`product-filter__button ${activeIndex === index ? 'product-filter__button--active' : ''}`}
                     onClick={() => onSelect(index)}>
                     {option}
                 </button>
             ))}
-            {showCount && !loading && <span className="product-filter__count">{visibleProducts.length} produit(s)</span>}
+            {/* role="status" : le nouveau nombre de produits est annoncé après un filtre */}
+            {showCount && <span className="product-filter__count" role="status">{loading ? "Chargement…" : `${visibleProducts.length} produit(s)`}</span>}
         </div>
     )
 
     return (
-        <>
+        <main>
             <ProductHeader categoryId={categoryId}/>
             <div ref={filtersRef} className="product-filters">
                 {categoryConfig && renderFilterBar(categoryConfig, activeCategory, handleCategoryClick, !filterConfig)}
                 {filterConfig && renderFilterBar(filterConfig, selectedFilter, setSelectedFilter, true)}
             </div>
-            <main className="product-page">
+            <div className="product-page">
                 <section className="product-grid" aria-busy={loading}>
                     {loading
                         ? Array.from({length: SKELETON_COUNT}, (_, i) => <div key={i} className="product-skeleton"/>)
                         : error
-                            ? <p>{error}</p>
+                            ? <p role="alert">{error}</p>
                             : visibleProducts.length > 0
                                 ? visibleProducts.map((product) => (
-                                    <ProductCard key={product.product_id} product={product}/>
+                                    <ProductCard key={product.product_id} product={product} headingLevel="h3"/>
                                 ))
                                 : <p>Aucun produit</p>}
                 </section>
-            </main>
+            </div>
             <ProductFooter categoryId={categoryId}/>
-        </>
+        </main>
     );
 };
 

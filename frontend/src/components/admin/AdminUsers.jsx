@@ -45,6 +45,7 @@ const AdminUsers = () => {
     const [creating, setCreating] = useState(false);          // formulaire « ajouter un utilisateur » ouvert ou non
     const [newUser, setNewUser] = useState(EMPTY_NEW_USER);
     const [createError, setCreateError] = useState('');
+    const [errorField, setErrorField] = useState(null);   // champ à corriger
     const [createSuccess, setCreateSuccess] = useState('');
     const [saving, setSaving] = useState(false);
     const createRef = useRef(null);
@@ -115,9 +116,16 @@ const AdminUsers = () => {
         const email = newUser.email.trim()
         const username = newUser.username.trim() || `${newUser.first_name} ${newUser.last_name}`.trim()
 
-        if (!newUser.first_name.trim() || !newUser.last_name.trim()) return setCreateError('Le prénom et le nom sont obligatoires.')
-        if (!/^\S+@\S+\.\S+$/.test(email)) return setCreateError("L'adresse email n'est pas valide.")
-        if (newUser.password.length < 8 || newUser.password.length > 16) return setCreateError('Le mot de passe doit contenir de 8 à 16 caractères.')
+        setErrorField(null)
+        const fail = (field, message) => {
+            setErrorField(field)
+            setCreateError(message)
+            document.querySelector(`[name="${field}"]`)?.focus()
+        }
+        if (!newUser.first_name.trim()) return fail('first_name', 'Le prénom est obligatoire. Exemple : Marie')
+        if (!newUser.last_name.trim()) return fail('last_name', 'Le nom est obligatoire. Exemple : Dupont')
+        if (!/^\S+@\S+\.\S+$/.test(email)) return fail('email', "L'adresse email n'est pas valide. Exemple : nom@domaine.fr")
+        if (newUser.password.length < 8 || newUser.password.length > 16) return fail('password', 'Le mot de passe doit contenir de 8 à 16 caractères.')
 
         setSaving(true)
         try {
@@ -144,8 +152,16 @@ const AdminUsers = () => {
     useEffect(() => {
         if (selectedUser) {
             detailRef.current?.scrollIntoView({behavior: 'smooth', block: 'center'});
+            detailRef.current?.focus({preventScroll: true});
         }
     }, [selectedUser?.id]);
+
+    // relie le champ fautif au message d'erreur
+    const invalid = (name, errorId) => ({
+        name,
+        'aria-invalid': errorField === name,
+        'aria-describedby': errorField === name ? errorId : undefined,
+    });
 
     const openUser = async (userId) => {
         try {
@@ -171,8 +187,14 @@ const AdminUsers = () => {
         const changes = {}
         if (identity.username.trim() !== selectedUser.username) changes.username = identity.username.trim()
         if (identity.created_at !== toInputDay(selectedUser.created_at)) changes.created_at = identity.created_at
-        if (!identity.username.trim()) return setDetailError("L'identifiant ne peut pas être vide.")
-        if (!identity.created_at) return setDetailError("La date d'inscription est obligatoire.")
+        setErrorField(null)
+        const fail = (field, message) => {
+            setErrorField(field)
+            setDetailError(message)
+            document.querySelector(`[name="${field}"]`)?.focus()
+        }
+        if (!identity.username.trim()) return fail('username_edit', "L'identifiant ne peut pas être vide. Exemple : marie.dupont")
+        if (!identity.created_at) return fail('created_at', "La date d'inscription est obligatoire. Exemple : 05/12/2026")
         try {
             await api.patch(`/users/update-user/${selectedUser.id}`, changes)
             applyChange({
@@ -206,7 +228,7 @@ const AdminUsers = () => {
         <div className="admin-users">
             <div className="admin-users-header">
                 <div>
-                    <h3 className="font-size-2em c-secondary m-bottom-5px">Utilisateurs</h3>
+                    <h1 className="font-size-2em c-secondary m-bottom-5px">Utilisateurs</h1>
                     <p className="font-size-125em subtitle c-secondary m-0">Tous les clients et utilisateurs de la boutique</p>
                 </div>
                 <button type="button" className="admin-products-add" onClick={openCreate}>
@@ -216,7 +238,7 @@ const AdminUsers = () => {
 
             {createSuccess && <p className="admin-products-success" role="status">{createSuccess}</p>}
 
-            {error && <p className="purchase-error">{error}</p>}
+            {error && <p role="alert" className="purchase-error">{error}</p>}
 
             {!error && users.length === 0 && (
                 <p className="font-size-125em c-secondary">Aucun utilisateur pour le moment.</p>
@@ -263,16 +285,16 @@ const AdminUsers = () => {
 
             {visibleUsers.length > 0 && (
                 <div className="admin-table-wrapper">
-                    <table className="admin-table">
+                    <table className="admin-table" aria-label="Liste (utilisateurs)">
                         <thead>
                         <tr>
-                            <th>Nom</th>
-                            <th>Identifiant</th>
-                            <th>Email</th>
-                            <th>Téléphone</th>
-                            <th>Rôle</th>
-                            <th>Statut</th>
-                            <th>Inscrit le</th>
+                            <th scope="col">Nom</th>
+                            <th scope="col">Identifiant</th>
+                            <th scope="col">Email</th>
+                            <th scope="col">Téléphone</th>
+                            <th scope="col">Rôle</th>
+                            <th scope="col">Statut</th>
+                            <th scope="col">Inscrit le</th>
                         </tr>
                         </thead>
                         <tbody>
@@ -281,7 +303,7 @@ const AdminUsers = () => {
                                 onClick={() => openUser(user.id)}
                                 className="admin-row-clickable">
                                 {/* un compte sans fiche client (ex. admin créé à la main) n'a pas de prénom/nom */}
-                                <td>{user.first_name || user.last_name ? `${user.first_name || ''} ${user.last_name || ''}` : '-'}</td>
+                                <td><button type="button" className="btn-reset">{user.first_name || user.last_name ? `${user.first_name || ''} ${user.last_name || ''}` : user.username}</button></td>
                                 <td>{user.username}</td>
                                 <td>{user.email}</td>
                                 <td>{user.phone || '-'}</td>
@@ -322,7 +344,7 @@ const AdminUsers = () => {
             {creating && (
                 <form className="admin-order-detail" ref={createRef} onSubmit={createUser} noValidate>
                     <div className="admin-order-detail-head">
-                        <h4 className="admin-order-detail-title">Nouvel utilisateur</h4>
+                        <h2 className="admin-order-detail-title">Nouvel utilisateur</h2>
                         <button type="button" className="admin-order-detail-close" aria-label="Fermer"
                                 onClick={() => setCreating(false)}>✕</button>
                     </div>
@@ -330,11 +352,11 @@ const AdminUsers = () => {
                     <div className="admin-products-grid">
                         <label className="admin-products-field">
                             <span>Prénom *</span>
-                            <input type="text" value={newUser.first_name} onChange={setNewField('first_name')}/>
+                            <input type="text" value={newUser.first_name} {...invalid('first_name', 'create-error')} onChange={setNewField('first_name')}/>
                         </label>
                         <label className="admin-products-field">
                             <span>Nom *</span>
-                            <input type="text" value={newUser.last_name} onChange={setNewField('last_name')}/>
+                            <input type="text" value={newUser.last_name} {...invalid('last_name', 'create-error')} onChange={setNewField('last_name')}/>
                         </label>
                         <label className="admin-products-field">
                             <span>Identifiant</span>
@@ -342,7 +364,7 @@ const AdminUsers = () => {
                         </label>
                         <label className="admin-products-field">
                             <span>Email *</span>
-                            <input type="email" value={newUser.email} onChange={setNewField('email')}/>
+                            <input type="email" value={newUser.email} {...invalid('email', 'create-error')} onChange={setNewField('email')}/>
                         </label>
                         <label className="admin-products-field">
                             <span>Téléphone</span>
@@ -358,7 +380,7 @@ const AdminUsers = () => {
                         </label>
                         <label className="admin-products-field admin-products-field-wide">
                             <span>Mot de passe temporaire * (8 à 16 caractères)</span>
-                            <input type="text" autoComplete="off" value={newUser.password} onChange={setNewField('password')}/>
+                            <input type="text" autoComplete="off" value={newUser.password} {...invalid('password', 'create-error')} onChange={setNewField('password')}/>
                         </label>
                         <div className="admin-products-field">
                             <span>&nbsp;</span>
@@ -369,7 +391,7 @@ const AdminUsers = () => {
                         </div>
                     </div>
 
-                    {createError && <p className="purchase-error" role="alert">{createError}</p>}
+                    {createError && <p id="create-error" className="purchase-error" role="alert">{createError}</p>}
 
                     <div className="admin-products-actions">
                         <button type="submit" className="admin-products-add" disabled={saving}>
@@ -380,7 +402,7 @@ const AdminUsers = () => {
                 </form>
             )}
 
-            {detailError && <p className="purchase-error">{detailError}</p>}
+            {detailError && <p id="detail-error" role="alert" className="purchase-error">{detailError}</p>}
 
             {selectedUser && (() => {
                 const fullName = [selectedUser.first_name, selectedUser.last_name].filter(Boolean).join(' ');
@@ -389,10 +411,10 @@ const AdminUsers = () => {
                     || identity.created_at !== toInputDay(selectedUser.created_at);
                 const isSelf = Number(selectedUser.id) === Number(currentUser?.id);   // le panneau ouvert est mon propre compte
                 return (
-                    <div className="admin-order-detail" ref={detailRef}>
+                    <div className="admin-order-detail" ref={detailRef} tabIndex={-1}>
                         <div className="admin-order-detail-head">
                             <div>
-                                <h4 className="admin-order-detail-title">{fullName || selectedUser.username}</h4>
+                                <h2 className="admin-order-detail-title">{fullName || selectedUser.username}</h2>
                                 <span className={`admin-users-role ${selectedUser.role === 'ADMIN' ? 'admin-users-role-admin' : ''}`}>
                                     {ROLE_LABELS[selectedUser.role] || selectedUser.role}
                                 </span>
@@ -439,7 +461,7 @@ const AdminUsers = () => {
                             <div>
                                 <dt>Identifiant</dt>
                                 <dd>
-                                    <input type="text" className="admin-users-input" aria-label="Identifiant"
+                                    <input type="text" className="admin-users-input" aria-label="Identifiant" {...invalid('username_edit', 'detail-error')}
                                            value={identity.username}
                                            onChange={(e) => setIdentity({...identity, username: e.target.value})}/>
                                 </dd>
@@ -463,7 +485,7 @@ const AdminUsers = () => {
                             <div>
                                 <dt>Inscrit le</dt>
                                 <dd>
-                                    <input type="date" className="admin-users-input" aria-label="Date d'inscription"
+                                    <input type="date" className="admin-users-input" aria-label="Date d'inscription" {...invalid('created_at', 'detail-error')}
                                            max={toInputDay(new Date())}
                                            value={identity.created_at}
                                            onChange={(e) => setIdentity({...identity, created_at: e.target.value})}/>

@@ -50,6 +50,7 @@ const AdminCategories = () => {
     useEffect(() => {
         if (editing !== null) {
             panelRef.current?.scrollIntoView({behavior: 'smooth', block: 'center'});
+            panelRef.current?.focus({preventScroll: true});
         }
     }, [editing]);
 
@@ -90,7 +91,10 @@ const AdminCategories = () => {
 
     const save = async (e) => {
         e.preventDefault();
-        if (!form.category_name.trim()) return setFormError('Le nom de la catégorie est obligatoire.');
+        if (!form.category_name.trim()) {
+            e.target.querySelector('[name="category_name"]').focus();
+            return setFormError('Le nom de la catégorie est obligatoire. Exemple : thé blanc');
+        }
 
         const payload = {category_name: form.category_name.trim(), parent_id: form.parent_id ? Number(form.parent_id) : null};
 
@@ -131,7 +135,7 @@ const AdminCategories = () => {
         <div className="admin-products">
             <div className="admin-products-header">
                 <div>
-                    <h3 className="font-size-2em c-secondary m-bottom-5px">Catégories</h3>
+                    <h1 className="font-size-2em c-secondary m-bottom-5px">Catégories</h1>
                     <p className="font-size-125em subtitle c-secondary m-0">L'organisation du catalogue : catégories et sous-catégories</p>
                 </div>
                 <button type="button" className="admin-products-add" onClick={openCreate}>
@@ -139,7 +143,7 @@ const AdminCategories = () => {
                 </button>
             </div>
 
-            {error && <p className="purchase-error">{error}</p>}
+            {error && <p role="alert" className="purchase-error">{error}</p>}
             {success && <p className="admin-products-success" role="status">{success}</p>}
 
             {loaded && !error && categories.length === 0 && (
@@ -160,20 +164,20 @@ const AdminCategories = () => {
 
             {orderedCategories.length > 0 && (
                 <div className="admin-table-wrapper">
-                    <table className="admin-table">
+                    <table className="admin-table" aria-label="Liste (catégories)">
                         <thead>
                         <tr>
-                            <th>Catégorie</th>
-                            <th>Parent</th>
-                            <th>Sous-catégories</th>
-                            <th>Produits</th>
+                            <th scope="col">Catégorie</th>
+                            <th scope="col">Parent</th>
+                            <th scope="col">Sous-catégories</th>
+                            <th scope="col">Produits</th>
                         </tr>
                         </thead>
                         <tbody>
                         {orderedCategories.map(category => (
                             <tr key={category.category_id} onClick={() => openEdit(category)} className="admin-row-clickable">
                                 <td className={category.parent_id === null ? 'admin-categories-main' : 'admin-categories-sub'}>
-                                    {category.category_name}
+                                    <button type="button" className="btn-reset">{category.category_name}</button>
                                 </td>
                                 <td>{parentName(category) || '-'}</td>
                                 <td>{category.parent_id === null ? subCategories(category.category_id).length : '-'}</td>
@@ -186,10 +190,10 @@ const AdminCategories = () => {
             )}
 
             {editing !== null && (
-                <form className="admin-order-detail" ref={panelRef} onSubmit={save} noValidate>
+                <form className="admin-order-detail" ref={panelRef} tabIndex={-1} onSubmit={save} noValidate>
                     <div className="admin-order-detail-head">
                         <div>
-                            <h4 className="admin-order-detail-title">{isCreating ? 'Nouvelle catégorie' : editing.category_name}</h4>
+                            <h2 className="admin-order-detail-title">{isCreating ? 'Nouvelle catégorie' : editing.category_name}</h2>
                             {!isCreating && (
                                 <span className="admin-users-role">
                                     {productCount(editing.category_id)} produit(s) · {subCategories(editing.category_id).length} sous-catégorie(s)
@@ -202,7 +206,8 @@ const AdminCategories = () => {
                     <div className="admin-products-grid">
                         <label className="admin-products-field">
                             <span>Nom de la catégorie *</span>
-                            <input type="text" maxLength={100} value={form.category_name}
+                            <input type="text" name="category_name" aria-invalid={Boolean(formError)}
+                                   aria-describedby={formError ? "admin-form-error" : undefined} maxLength={100} value={form.category_name}
                                    onChange={(e) => setForm({...form, category_name: e.target.value})}/>
                         </label>
                         <label className="admin-products-field">
@@ -220,7 +225,7 @@ const AdminCategories = () => {
                         Les noms de catégories sont enregistrés en minuscules : le site s'en sert pour filtrer les pages.
                     </p>
 
-                    {formError && <p className="purchase-error" role="alert">{formError}</p>}
+                    {formError && <p id="admin-form-error" className="purchase-error" role="alert">{formError}</p>}
 
                     <div className="admin-products-actions">
                         <button type="submit" className="admin-products-add" disabled={saving}>

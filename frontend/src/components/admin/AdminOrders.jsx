@@ -32,6 +32,7 @@ const AdminOrders = () => {
     const [error, setError] = useState('');
     const [selectedOrder, setSelectedOrder] = useState(null);   // le détail de la commande ouverte
     const [detailError, setDetailError] = useState('');
+    const [statusMessage, setStatusMessage] = useState('');       // confirmation d'un changement de statut
     const [confirmCancel, setConfirmCancel] = useState(false);   // fenêtre « annuler la commande ? » ouverte ou non
     const [search, setSearch] = useState('');                    // texte tapé dans la recherche par n° de commande
 
@@ -106,6 +107,7 @@ const AdminOrders = () => {
     useEffect(() => {
         if (selectedOrder) {
             detailRef.current?.scrollIntoView({behavior: 'smooth', block: 'center'});
+            detailRef.current?.focus({preventScroll: true});
         }
     }, [selectedOrder?.order_id]);
 
@@ -139,6 +141,7 @@ const AdminOrders = () => {
         try {
             await api.patch(`/order/${selectedOrder.order_id}`, {order_status: newStatus})
             setSelectedOrder({...selectedOrder, order_status: newStatus})
+            setStatusMessage(`Statut de la commande ${selectedOrder.order_number} : ${STATUS[newStatus].label}`)
             setOrders(orders.map(order =>
                 order.order_id === selectedOrder.order_id ? {...order, order_status: newStatus} : order
             ))
@@ -151,10 +154,10 @@ const AdminOrders = () => {
     return (
         <div className="admin-orders">
             <div className="admin-orders-header">
-                <h3 className="font-size-2em c-secondary m-bottom-5px">Commandes récentes</h3>
+                <h1 className="font-size-2em c-secondary m-bottom-5px">Commandes récentes</h1>
                 <p className="font-size-125em subtitle c-secondary m-0">Les dernières ventes de la boutique</p>
             </div>
-            {error && <p className="purchase-error">{error}</p>}
+            {error && <p role="alert" className="purchase-error">{error}</p>}
 
             {!error && orders.length === 0 && (
                 <p className="font-size-125em c-secondary">Aucun client n'a encore passé de commande.</p>
@@ -197,16 +200,16 @@ const AdminOrders = () => {
 
             {visibleOrders.length > 0 && (
                 <div className="admin-table-wrapper">
-                <table className="admin-table">
+                <table className="admin-table" aria-label="Liste (commandes)">
                     <thead>
                     <tr>
-                        <th>N° commande</th>
-                        <th>Date</th>
-                        <th>Client</th>
-                        <th>Email</th>
-                        <th>Téléphone</th>
-                        <th>Statut</th>
-                        <th>Total</th>
+                        <th scope="col">N° commande</th>
+                        <th scope="col">Date</th>
+                        <th scope="col">Client</th>
+                        <th scope="col">Email</th>
+                        <th scope="col">Téléphone</th>
+                        <th scope="col">Statut</th>
+                        <th scope="col">Total</th>
                     </tr>
                     </thead>
                     <tbody>
@@ -216,7 +219,7 @@ const AdminOrders = () => {
                         <tr key={order.order_id}
                         onClick={()=>{openOrder(order.order_id)}}
                             className="admin-row-clickable">
-                            <td className="admin-order-number">{order.order_number}</td>
+                            <td className="admin-order-number"><button type="button" className="btn-reset">{order.order_number}</button></td>
                             <td>{new Date(order.order_date).toLocaleDateString('fr-FR')}</td>
                             <td>{order.first_name} {order.last_name}</td>
                             <td>{order.customer_email}</td>
@@ -246,27 +249,28 @@ const AdminOrders = () => {
                     </button>
                 </nav>
             )}
-            {detailError && <p className="purchase-error">{detailError}</p>}
+            {detailError && <p role="alert" className="purchase-error">{detailError}</p>}
+            <p role="status">{statusMessage}</p>
 
             {selectedOrder && (() => {
                 const detailStatus = STATUS[selectedOrder.order_status] || {label: selectedOrder.order_status, className: ''};
                 const itemsTotal = selectedOrder.items.reduce((sum, item) => sum + item.quantity * Number(item.unit_price), 0);
                 return (
-                <div className="admin-order-detail" ref={detailRef}>
+                <div className="admin-order-detail" ref={detailRef} tabIndex={-1}>
                     <div className="admin-order-detail-head">
                         <div>
-                            <h4 className="admin-order-detail-title">Commande {selectedOrder.order_number}</h4>
+                            <h2 className="admin-order-detail-title">Commande {selectedOrder.order_number}</h2>
                             <span className={`purchase-status ${detailStatus.className}`}>{detailStatus.label}</span>
                         </div>
                         <button type="button" className="admin-order-detail-close" aria-label="Fermer"
-                                onClick={() => setSelectedOrder(null)}>✕</button>
+                                onClick={() => setSelectedOrder(null)}><span aria-hidden="true">✕</span></button>
                     </div>
 
                     <dl className="admin-order-detail-info">
                         <div>
                             <dt>Statut</dt>
                             <dd>
-                                <select className="admin-status-select" value={selectedOrder.order_status}
+                                <select className="admin-status-select" aria-label="Statut de la commande" value={selectedOrder.order_status}
                                         onChange={(e) => handleStatusSelect(e.target.value)}>
                                     {STATUS_OPTIONS.map(key => (
                                         <option key={key} value={key}
@@ -295,7 +299,7 @@ const AdminOrders = () => {
                         </div>
                     </dl>
 
-                    <h5 className="admin-order-detail-subtitle">Articles</h5>
+                    <h3 className="admin-order-detail-subtitle">Articles</h3>
                     {selectedOrder.items.length === 0 ? (
                         <p className="purchase-empty">Aucun article enregistré pour cette commande.</p>
                     ) : (
