@@ -4,6 +4,7 @@
     --color-primary: #f3ebd9;
     --color-secondary: rgb(51, 27, 10);
     --color-tertiary: #905b27;
+    --color-tertiary-dark: #754a1f; /* pour les petits textes posés sur un fond teinté */
     --color-quaternary: #305847;
     --color-fifth: #1E0F05;
     --color-accent-on-dark: #d4b483; /* le brun clair reste lisible sur les fonds foncés (RGAA 3.2) */
@@ -25,7 +26,7 @@ body {
     margin: 0;
     padding: 0;
     font-family: "Lucida Sans", "Lucida Sans Regular", "Lucida Grande",
-    "Lucida Sans Unicode", Geneva, Verdana, sans-serif, SansSerif;
+    "Lucida Sans Unicode", Geneva, Verdana, sans-serif;
     background: var(--color-primary);
     color: var(--color-secondary); /* un fond déclaré va avec une couleur de texte (RGAA 10.5) */
     height: fit-content;
@@ -62,6 +63,12 @@ h6 {font-size: 0.5em}
     .trust-badge__title {
         white-space: nowrap;   /* « Livraison standard offerte dès 35 € » reste sur une ligne */
     }
+}
+
+/* hauteur minimale et non fixe : le bandeau grandit si le texte est agrandi (RGAA 10.4) */
+.trustBadges {
+    height: auto;
+    min-height: 250px;
 }
 
 /* titres des colonnes du pied de page : mêmes proportions qu'un paragraphe */

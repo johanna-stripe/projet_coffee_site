@@ -69,6 +69,10 @@
         padding: 8px 16px;
         column-gap: 12px;
         row-gap: 8px;
+    }
+
+    /* défilement seulement menu ouvert : sinon la barre coupe la liste des suggestions */
+    .navBar:has(.menu--open) {
         max-height: 100vh;
         overflow-y: auto;
     }
@@ -127,7 +131,7 @@
         padding: 40px 20px 30px;
         text-align: center;
     }
-    .explore_section h1 { font-size: 2.6em; }
+    .explore_section h2 { font-size: 2.6em; }
     .explore_section > div:last-child {
         flex-wrap: wrap;
         gap: 24px;
@@ -222,7 +226,8 @@
    ========================================================== */
 @media (max-width: 600px) {
     /* évite le zoom automatique d'iOS au focus d'un champ */
-    input, select, textarea { font-size: 16px; }
+    /* !important : sans lui, les classes des composants (plus prioritaires) gagnent */
+    input:not([type="checkbox"], [type="radio"]), select, textarea { font-size: 16px !important; }
 
     .navBar .logo img { height: 48px; }
 
@@ -232,9 +237,8 @@
     .slider-text a { font-size: 1.1em; padding: 10px 14px; }
     .slider-arrow { display: none; } /* les points de pagination suffisent */
 
-    .explore_section h1 { font-size: 2em; }
+    .explore_section h2 { font-size: 2em; }
     .selection-client h2 { font-size: 2em; text-align: center; padding: 0 20px; }
-    .selection-client > div:nth-child(2) { width: 160px; }
 
     #brulerie > div:first-child { height: 240px; }
     #brulerie h2 { font-size: 2em; }
@@ -247,7 +251,7 @@
     .product-filter__button { padding: 10px 14px; font-size: 1.2em; }
 
     /* 1 produit par ligne */
-    .product-grid { grid-template-columns: 1fr; }
+    .product-grid { grid-template-columns: minmax(0, 1fr); }
     .product-card__media { aspect-ratio: 1 / 1; }
 
     .product-footer { padding: 40px 20px; }

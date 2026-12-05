@@ -86,7 +86,6 @@
 }
 
 .dot.active {
-    background-color: transparent; /* annule le fond de la classe .active du menu compte */
     background-image: linear-gradient(white, white);
     background-size: 100% 4px;
 }
@@ -201,7 +200,7 @@
 
 
 /*******************History*****************/
-.history { height: 740px; }
+.history { min-height: 740px; } /* min : le texte agrandi n'est pas coupé (RGAA 10.4) */
 .history-image { height: 600px; align-self: center; margin-left: 50px; }
 .history-text { margin-right: 220px; }
 .history-stats { flex-wrap: wrap; gap: 20px 60px; } /* passe à la ligne sur petit écran (RGAA 10.11) */

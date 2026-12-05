@@ -79,6 +79,10 @@
         bottom: 10px;
     }
 
+    .cookie-actions {
+        flex-wrap: wrap;
+    }
+
     .cookie-actions .cookie-btn {
         flex: 1;
     }

@@ -15,6 +15,7 @@
     height: 100%;
     display: flex;
     flex-direction: column;
+    overflow-y: auto; /* écran peu haut : le bouton de commande reste atteignable */
     background: var(--color-primary);
     color: var(--color-secondary);
     font-family: "Lato", sans-serif;
@@ -138,6 +139,7 @@
 
 .cart-drawer__list {
     flex: 1; /* prend la place restante : le pied de panneau reste en bas */
+    min-height: 150px;
     overflow-y: auto;
     margin: 0;
     padding: 20px 28px;
@@ -146,7 +148,7 @@
 
 .cart-item {
     display: grid;
-    grid-template-columns: 80px 1fr auto;
+    grid-template-columns: 80px minmax(0, 1fr) auto;
     gap: 16px;
     margin-bottom: 14px;
     padding: 14px;
@@ -292,6 +294,6 @@
 
 /* Petit écran : le panneau prend toute la largeur */
 @media (max-width: 480px) {
-    .cart-item { grid-template-columns: 64px 1fr auto; }
+    .cart-item { grid-template-columns: 64px minmax(0, 1fr) auto; }
     .cart-item img { width: 64px; height: 80px; }
 }

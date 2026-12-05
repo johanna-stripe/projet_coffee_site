@@ -252,7 +252,7 @@
 .confirm-overlay {
     position: fixed;
     inset: 0;
-    z-index: 99;
+    z-index: 2000;              /* au-dessus de la barre de navigation (z-index 1000) */
     display: flex;
     align-items: center;
     justify-content: center;
@@ -263,6 +263,8 @@
     position: relative;
     width: 100%;
     max-width: 460px;
+    max-height: 100%;           /* écran peu haut : la fenêtre défile, les boutons restent accessibles */
+    overflow-y: auto;
     background: var(--color-primary);
 }
 
@@ -273,7 +275,8 @@
     padding: 6px 10px;
     background: none;
     border: none;
-    color: var(--color-tertiary);
+    color: var(--color-accent-on-dark); /* la croix est posée sur le fond foncé (RGAA 3.2) */
+    --focus-color: var(--color-accent-on-dark);
     font-size: 1.2em;
     cursor: pointer;
 }

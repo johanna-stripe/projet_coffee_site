@@ -189,7 +189,7 @@
     flex-direction: row;
     align-items: center;
     gap: 10px;
-    font-size: 10px;
+    font-size: 12px; /* le texte du consentement RGPD doit se lire sans effort */
     opacity: 0.85;
     cursor: pointer;
 }

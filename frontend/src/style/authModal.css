@@ -1,6 +1,12 @@
 /* place sous les onglets : le cadre de focus n'est plus coupé */
 .auth-tabs { padding-bottom: 12px; }
 
+/* écran peu haut : la fenêtre défile au lieu de dépasser */
+.auth-modal:not(.account-modal) {
+    max-height: 92vh;
+    overflow-y: auto;
+}
+
 /* la croix de la fenêtre de connexion est posée sur le fond foncé */
 .auth-modal:not(.account-modal) .auth-close {
     color: var(--color-accent-on-dark);

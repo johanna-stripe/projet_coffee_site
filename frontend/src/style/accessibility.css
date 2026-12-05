@@ -100,7 +100,10 @@ h1[tabindex="-1"]:focus-visible {
 
 /* mode « contraste élevé » de Windows : les ombres disparaissent, on remet un contour */
 @media (forced-colors: active) {
-    :is(input, select, textarea):focus { outline: 2px solid !important; }
+    /* même sélecteur que ci-dessus : un sélecteur plus faible perdrait malgré le !important */
+    :is(input:not([type="checkbox"], [type="radio"], .searchBar-input), select, textarea):focus {
+        outline: 2px solid !important;
+    }
 }
 
 /* message d'erreur placé sous un champ */

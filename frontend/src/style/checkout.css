@@ -199,6 +199,8 @@
     flex-direction: column;
     gap: 5px;
     flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere; /* une longue adresse passe à la ligne */
 }
 
 .checkout-row-title {
@@ -287,7 +289,7 @@
 /* ----- Récapitulatif « Votre commande » ----- */
 .checkout-summary {
     position: sticky;
-    top: 24px;
+    top: 100px; /* sous la barre de navigation fixe (84px) */
     padding: 24px 22px;
     background: white;
 }
@@ -320,7 +322,7 @@
 
 .checkout-item {
     display: grid;
-    grid-template-columns: 50px 1fr auto;
+    grid-template-columns: 50px minmax(0, 1fr) auto;
     gap: 12px;
     align-items: start;
     padding: 6px 0;

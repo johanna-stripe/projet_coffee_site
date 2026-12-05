@@ -2,6 +2,7 @@
     background: var(--color-primary);
     color: var(--color-secondary);
     padding: 80px 20px;
+    overflow-wrap: break-word; /* adresses web et e-mails longs */
 }
 
 .legal-inner {

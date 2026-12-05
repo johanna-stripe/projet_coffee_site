@@ -13,12 +13,12 @@
     transition: color 0.1s ease;
 }
 
-.active{
+.side-menu .active{
     background-color: var(--color-secondary);
     color: var(--color-primary);
 }
 
-.active.menu-icon {
+.side-menu .menu-icon.active {
     color: var(--color-primary);
 }
 

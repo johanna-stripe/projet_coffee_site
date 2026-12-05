@@ -177,6 +177,7 @@
     height: 100%;
     object-fit: cover;
     display: block;
+    transition: transform 0.75s ease;
 }
 
 .product-card__badge {
@@ -226,7 +227,6 @@
 }
 
 .product-card:hover .product-card__image{
-    transition: transform 0.75s ease;
     cursor: pointer;
     transform: scale(1.05);
 }
