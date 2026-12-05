@@ -22,6 +22,13 @@ import reviewRoutes from "./routes/reviewRoutes.js";
 //=============DEMARRAGE DU SERVEUR===============
 const app = express();
 
+// En ligne, les requêtes passent par des relais (Vercel, Render) : sans ce réglage, tous les visiteurs
+// sembleraient avoir la même adresse IP et partageraient la même limite de requêtes.
+// On donne un nombre de relais, jamais true : sinon un visiteur pourrait inventer son adresse IP.
+if (process.env.NODE_ENV === 'production') {
+    app.set('trust proxy', 1) // nombre à vérifier une fois le site en ligne
+}
+
 app.use(express.json());
 //express.json() → dit à Express de lire automatiquement le JSON envoyé dans les requêtes (le req.body)
 
