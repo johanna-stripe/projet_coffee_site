@@ -11,6 +11,7 @@ import {
 } from "../models/orderModel.js";
 
 import {findCartByCustomerId, findProductsInCart} from "../models/cartModel.js";
+import {findCustomerAddressesById} from "../models/customerModel.js";
 
 import {
     normalizeText,
@@ -51,9 +52,13 @@ export const getOrderByCustomerId = async (customerId) => {
 
 
 //==================GET ORDER DETAIL BY ORDER ID=====================
-export const getOrderDetailByOrderId = async (orderId) => {
+export const getOrderDetailByOrderId = async (orderId, user) => {
     const order = await findOrderDetailByOrderId(orderId)
     if (!order) throw errorBuilder('Not found', 404)
+    // l'URL ne contient que le numéro de commande : le propriétaire n'est connu qu'après lecture en base
+    if (user.role !== 'ADMIN' && order.customer_id !== user.customer_id) {
+        throw errorBuilder('Access denied', 403)
+    }
     const items = await findOrderItemsByOrderId(orderId)
     return {
         order_id: order.order_id,
@@ -88,6 +93,13 @@ export const createNewOrder = async (customerId, orderData) => {
     }
     if (!shipping_address_id || !billing_address_id || !payment_method) {
         throw errorBuilder('Shipping address, billing address and payment method are required', 400)
+    }
+
+    // les identifiants d'adresse viennent du navigateur : on vérifie qu'ils sont bien à ce client
+    const addresses = await findCustomerAddressesById(customerId)
+    const ownedIds = addresses.map(address => address.address_id)
+    if (!ownedIds.includes(Number(shipping_address_id)) || !ownedIds.includes(Number(billing_address_id))) {
+        throw errorBuilder('Address not valid', 400)
     }
 
     const cart = await findCartByCustomerId(customerId)

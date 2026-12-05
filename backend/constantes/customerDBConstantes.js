@@ -91,7 +91,7 @@ export const PATCH_CUSTOMER_ADDRESS = (fields) => {
     return `
         UPDATE customer_address
         SET ${setClause}
-        WHERE address_id = ?
+        WHERE address_id = ? AND customer_id = ?
     `
 }
 

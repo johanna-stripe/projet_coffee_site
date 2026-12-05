@@ -18,6 +18,7 @@ import {
 } from "../controllers/customerController.js";
 import {authenticate} from "../security/middleware/authMiddleware.js";
 import {authorizeRole} from "../security/middleware/roleMiddleware.js";
+import {checkCustomerAccess} from "../security/middleware/customerOwnerMiddleware.js";
 
 const router = express.Router();
 // on utiliser .Router pour pouvoir passer d'un fichier à l'autre en MVC
@@ -32,24 +33,24 @@ export default router
 router.get('/me', authenticate, getMyProfile)
 
 //Profil d'un client
-router.get('/:id', authenticate, getCustomerProfile)
+router.get('/:id', authenticate, checkCustomerAccess, getCustomerProfile)
 
-router.get('/:id/addresses', authenticate, getCustomerAddresses)
+router.get('/:id/addresses', authenticate, checkCustomerAccess, getCustomerAddresses)
 
 //===================POST========================
 router.post('/', authenticate, authorizeRole('ADMIN'), createCustomer)
 
-router.post('/:id/address', authenticate, createCustomerAddress)
+router.post('/:id/address', authenticate, checkCustomerAccess, createCustomerAddress)
 
 //===================PATCH=======================
-router.patch('/:id', authenticate, patchCustomer)
+router.patch('/:id', authenticate, checkCustomerAccess, patchCustomer)
 
-router.patch('/:id/address/:address_id', authenticate, patchCustomerAddress)
+router.patch('/:id/address/:address_id', authenticate, checkCustomerAccess, patchCustomerAddress)
 
-router.patch('/:id/address/:address_id/default', authenticate, patchDefaultAddress)
+router.patch('/:id/address/:address_id/default', authenticate, checkCustomerAccess, patchDefaultAddress)
 
 //===================DELETE======================
-router.delete('/:id', authenticate, deleteCustomerAccount)
+router.delete('/:id', authenticate, checkCustomerAccess, deleteCustomerAccount)
 
 //Adresse client
-router.delete('/:id/addresses/:address_id', authenticate, deleteCustomerAddress)
+router.delete('/:id/addresses/:address_id', authenticate, checkCustomerAccess, deleteCustomerAddress)

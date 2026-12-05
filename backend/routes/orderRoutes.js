@@ -13,6 +13,7 @@ import{
 } from "../controllers/orderController.js";
 import {authenticate} from "../security/middleware/authMiddleware.js";
 import {authorizeRole} from "../security/middleware/roleMiddleware.js";
+import {checkCustomerAccess} from "../security/middleware/customerOwnerMiddleware.js";
 
 
 const router = express.Router();
@@ -27,13 +28,13 @@ export default router
 router.get('/', authenticate, authorizeRole('ADMIN'), getAllOrders)
 
 //Lister toutes les commandes d'un client
-router.get('/:customer_id', authenticate, getOrderByCustomer)
+router.get('/:customer_id', authenticate, checkCustomerAccess, getOrderByCustomer)
 
 //Lister le détail d'une commande
 router.get('/detail/:order_id',authenticate, getOrderDetail)
 
 //===================POST========================
-router.post('/:customer_id/', authenticate, createOrder)
+router.post('/:customer_id/', authenticate, checkCustomerAccess, createOrder)
 
 //===================PATCH=======================
 router.patch('/:id', authenticate, authorizeRole('ADMIN'), patchOrder)

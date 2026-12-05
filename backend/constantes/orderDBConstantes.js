@@ -26,7 +26,7 @@ export const FIND_ORDER_BY_CUSTOMER_ID = `
 `
 
 export const FIND_ORDER_DETAIL_BY_ORDER_ID = `
-    SELECT *
+    SELECT o.*
     from \`order\` o
              JOIN customer c ON o.customer_id = c.customer_id
              JOIN customer_address ca ON o.shipping_address_id = ca.address_id

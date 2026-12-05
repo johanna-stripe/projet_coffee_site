@@ -156,7 +156,7 @@ export const modifyCustomerByPatch = async (customerId, changes) => {
 }
 
 //==================PATCH CUSTOMER ADDRESS=====================
-export const modifyCustomerAddressByPatch = async (addressId, changes) => {
+export const modifyCustomerAddressByPatch = async (customerId, addressId, changes) => {
     const allowed_updates = ['address_name', 'street', 'city', 'postcode', 'country']
     const fields_to_update = []
     const values_to_update = []
@@ -172,7 +172,8 @@ export const modifyCustomerAddressByPatch = async (addressId, changes) => {
 
     if (fields_to_update.length === 0) throw errorBuilder('No field to update')
 
-    values_to_update.push(addressId)
+    // customerId : empêche de modifier l'adresse d'un autre client en changeant address_id dans l'URL
+    values_to_update.push(addressId, customerId)
 
     return await modifyByPatchCustomerAddress(fields_to_update, values_to_update)
 }
