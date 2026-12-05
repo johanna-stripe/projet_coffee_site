@@ -164,7 +164,6 @@
     /* ---------- Footer ---------- */
     .site-footer .footer-top { flex-direction: column; gap: 32px; padding-right: 0; }
     .site-footer .footer-brand { flex-wrap: wrap; }
-    .site-footer .footer-newsletter { max-width: none; }
     .site-footer .footer-bottom { flex-direction: column; gap: 12px; text-align: center; }
     .site-footer .footer-payments { flex-wrap: wrap; justify-content: center; }
 
