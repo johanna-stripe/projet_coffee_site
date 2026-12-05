@@ -57,7 +57,8 @@ L'idée qui revient dans toute la charte graphique : le café est un moment, une
 Pour que le jury sache à quoi s'attendre, voici l'état réel au moment où j'écris (31 octobre 2026) :
 
 - **Fait et fonctionnel** : catalogue (6 catégories, sous-catégories, filtres), fiche produit, inscription et connexion avec cookie JWT, panier complet (ajout, quantité, suppression, seuil de livraison offerte), espace client avec profil et adresses, rôles et middlewares, déploiement Docker.
-- **Fait côté API, pas encore branché côté interface** : les routes de commande (`/order`), la gestion admin des produits, des marques et des utilisateurs. L'API existe et se teste avec Postman. Il n'y a pas d'écran d'administration.
-- **Pas fait** : paiement en ligne, recherche par mot-clé, pages légales (mentions, politique de confidentialité, cookies), mot de passe oublié, email de confirmation.
+- **Commande, faite et fonctionnelle** : page « Passer la commande » en deux étapes (adresse et mode de livraison, puis facturation et moyen de paiement), total recalculé par le serveur, stock décrémenté dans une transaction, page de confirmation avec numéro de commande. Le paiement est **fictif** : aucun prestataire n'est appelé. Détail en parties 3 et 4.
+- **Espace d'administration, fait et fonctionnel** : un tableau de bord et cinq écrans (commandes, produits, catégories, marques, utilisateurs), réservés au rôle ADMIN. Détail en partie 4 (section « L'espace d'administration »), règles de gestion en partie 3.
+- **Pas fait** : paiement en ligne réel (prestataire certifié), page de politique de confidentialité dédiée, mot de passe oublié, email de confirmation de commande.
 
 Je détaille ça dans la conclusion. Je préfère l'écrire ici franchement plutôt que laisser le jury le découvrir en cliquant.
