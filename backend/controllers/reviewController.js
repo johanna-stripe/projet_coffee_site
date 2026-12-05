@@ -1,3 +1,4 @@
+import {logError} from "../private methods/privateMethods.js";
 //=============================IMPORTS=============================
 import {getReviewsByProduct, createReview} from "../services/reviewService.js";
 
@@ -9,7 +10,7 @@ export const getProductReviews = async (req, res) => {
         return res.json(reviews)
 
     } catch (error) {
-        console.log(error)
+        logError('reviewController', error)
         return res.status(error.statusCode || 500).json({message: error.message || 'Internal Server error'})
     }
 }
@@ -22,7 +23,7 @@ export const postProductReview = async (req, res) => {
         return res.status(201).json(review)
 
     } catch (error) {
-        console.log(error)
+        logError('reviewController', error)
         return res.status(error.statusCode || 500).json({message: error.message || 'Internal Server error'})
     }
 }

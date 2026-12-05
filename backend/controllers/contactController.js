@@ -1,3 +1,4 @@
+import {logError} from "../private methods/privateMethods.js";
 import {createContactMessage} from "../services/contactService.js";
 import {generateCaptcha, verifyCaptcha} from "../services/captchaService.js";
 
@@ -15,7 +16,7 @@ export const sendContactMessage = async (req, res) => {
         await createContactMessage(body)
         return res.status(201).json({message: 'Message sent'})
     } catch (error) {
-        console.log(error)
+        logError('contactController', error)
         return res.status(error.statusCode || 500).json({message: error.message || 'Internal Server error'})
     }
 }

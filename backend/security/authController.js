@@ -1,3 +1,4 @@
+import {logError} from "../private methods/privateMethods.js";
 import {
     registerUser,
     loginUser,
@@ -27,7 +28,7 @@ export const register = async (req, res) => {
         })
 
     } catch (error) {
-        console.log(error)
+        logError('Registration failed', error)
         return res.status(500).json({error: error.message || 'Internal Server Error'})
     }
 }
@@ -55,7 +56,7 @@ export const login = async (req,res)=>{
         })
 
     } catch (error) {
-        console.log(error)
+        logError('Login failed', error)
         return res.status(500).json({error: error.message || 'Internal Server Error'})
     }
 }

@@ -23,7 +23,6 @@ export const AuthProvider = ({children}) => {
         */
 
         setUser(response.data.user)
-        console.log(response.data)
         /*
         → on met à jour le state user avec les infos renvoyées par le back.
         Plus besoin de gérer le token côté frontend : il est dans le cookie,
