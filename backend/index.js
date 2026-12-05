@@ -4,6 +4,9 @@ import app from "./app.js"
 import { connectMongo } from "./config/mongo.js"
 import { schedulePurge } from "./services/retentionService.js"
 
+//l'hébergeur peut imposer son port ; 8800 sert en local
+const PORT = process.env.PORT || 8800;
+
 
 //================START=================
 async function start() {
@@ -18,10 +21,10 @@ async function start() {
 
     schedulePurge() // durées de conservation (RGPD)
 
-    app.listen(8800, () => {
-        console.log("Hey, your serveur is running on port 8800")
+    app.listen(PORT, () => {
+        console.log(`Your server is running on ${PORT}`)
     });
 }
 
 start()
-//Taper sur google http://localhost:8800/
+

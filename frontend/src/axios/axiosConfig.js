@@ -5,11 +5,13 @@ But de ce fichier :
  */
 import axios from "axios";
 
+// L'adresse de l'API change entre mon ordinateur et le site en ligne : elle est donc lue dans une
+// variable d'environnement (VITE_API_URL). Sans cette variable, on garde l'adresse locale.
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8800/api/v1"
+
 const api = axios.create({
-    baseURL: "http://localhost:8800/api/v1",
+    baseURL: API_URL,
     withCredentials: true // essentiel : dit au navigateur d'envoyer les cookies avec les requêtes
 })
 
 export default api;
-
-//process.env.REACT_APP_API_URL ||
