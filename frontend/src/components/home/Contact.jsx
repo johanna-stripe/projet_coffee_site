@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import api from '../../axios/axiosConfig.js';
 import '../../style/contact.css';
 
@@ -9,7 +9,7 @@ const DEMANDES = [
     'Autre demande',
 ];
 
-const EMPTY_FORM = {nom: '', email: '', telephone: '', demande: '', message: '', consentement: false};
+const EMPTY_FORM = {nom: '', email: '', telephone: '', demande: '', message: '', consentement: false, site_web: '', captchaAnswer: ''};
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_REGEX = /^\+?\d{6,15}$/;
 
@@ -18,6 +18,23 @@ const Contact = () => {
     const [errors, setErrors] = useState({});
     const [sent, setSent] = useState(false);
     const [sending, setSending] = useState(false);
+    const [captcha, setCaptcha] = useState(null); // {question, token} fourni par le serveur
+
+    // Demande une nouvelle addition au serveur et vide l'ancienne réponse
+    const loadCaptcha = async () => {
+        setCaptcha(null);
+        setForm((current) => ({...current, captchaAnswer: ''}));
+        try {
+            const {data} = await api.get('/contact/captcha');
+            setCaptcha(data);
+        } catch {
+            setErrors((current) => ({...current, captchaAnswer: 'Impossible de charger la vérification.'}));
+        }
+    };
+
+    useEffect(() => {
+        loadCaptcha();
+    }, []);
 
     // Met à jour le champ modifié grâce à son attribut name (checkbox : checked au lieu de value)
     const handleChange = (e) => {
@@ -38,6 +55,7 @@ const Contact = () => {
         if (!form.message.trim()) newErrors.message = 'Veuillez écrire votre message.';
         else if (form.message.trim().length < 10) newErrors.message = 'Votre message est trop court (10 caractères minimum).';
         if (!form.consentement) newErrors.consentement = 'Votre accord est nécessaire pour envoyer le message.';
+        if (!form.captchaAnswer.trim()) newErrors.captchaAnswer = 'Veuillez répondre à la question.';
         return newErrors;
     };
 
@@ -49,16 +67,22 @@ const Contact = () => {
 
         setSending(true);
         try {
-            await api.post('/contact', form);
+            await api.post('/contact', {...form, captchaToken: captcha?.token});
             setSent(true);
             setForm(EMPTY_FORM);
+            loadCaptcha();
         } catch (error) {
             const status = error.response?.status;
-            setErrors({
-                global: status === 429
-                    ? 'Trop de tentatives, réessayez dans une minute.'
-                    : "Une erreur est survenue, votre message n'a pas pu être envoyé."
-            });
+            if (error.response?.data?.message === 'Captcha is not valid') {
+                setErrors({captchaAnswer: 'Réponse incorrecte ou expirée, voici une nouvelle question.'});
+            } else {
+                setErrors({
+                    global: status === 429
+                        ? 'Trop de tentatives, réessayez dans une minute.'
+                        : "Une erreur est survenue, votre message n'a pas pu être envoyé."
+                });
+            }
+            loadCaptcha(); // un captcha ne sert qu'une fois
         } finally {
             setSending(false);
         }
@@ -173,6 +197,28 @@ const Contact = () => {
                                         <span>J'accepte que mes informations soient utilisées pour répondre à ma demande. *</span>
                                     </label>
                                     {errors.consentement && <span className="contact-error">{errors.consentement}</span>}
+                                </div>
+
+                                <div className="contact-field contact-field-full">
+                                    <label htmlFor="contact-captcha">
+                                        Vérification anti-robot : {captcha ? captcha.question : 'chargement…'} *
+                                    </label>
+                                    <input id="contact-captcha" name="captchaAnswer" type="text" inputMode="numeric"
+                                           placeholder="Votre réponse"
+                                           value={form.captchaAnswer} onChange={handleChange}
+                                           autoComplete="off" required maxLength={3}/>
+                                    {errors.captchaAnswer && <span className="contact-error" role="alert">{errors.captchaAnswer}</span>}
+                                    <button type="button" className="contact-captcha-reload" onClick={loadCaptcha}>
+                                        Autre question
+                                    </button>
+                                </div>
+
+                                {/* Honeypot anti-robot : champ invisible, que seuls les robots remplissent */}
+                                <div className="contact-honeypot" aria-hidden="true">
+                                    <label htmlFor="contact-site-web">Ne pas remplir ce champ</label>
+                                    <input id="contact-site-web" name="site_web" type="text"
+                                           value={form.site_web} onChange={handleChange}
+                                           tabIndex={-1} autoComplete="off"/>
                                 </div>
 
                                 {errors.global && <span className="contact-error contact-field-full" role="alert">{errors.global}</span>}

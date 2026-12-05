@@ -206,6 +206,24 @@
     line-height: 16px; /* même hauteur que la case : texte et case sur la même ligne */
 }
 
+/* Champ piège pour les robots : sorti de l'écran */
+.contact-honeypot {
+    position: absolute;
+    left: -9999px;
+}
+
+.contact-captcha-reload {
+    align-self: flex-start;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--color-quaternary);
+    font: inherit;
+    font-size: 11px;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
 .contact-error {
     font-size: 11px;
     color: #b3261e;

@@ -55,7 +55,6 @@ const authLimiter = rateLimit({
 })
 app.use('/api/v1/auth/login', authLimiter);
 app.use('/api/v1/auth/register', authLimiter);
-app.use("/api/v1/contact", authLimiter);
 
 app.use(cookieParser())
 
