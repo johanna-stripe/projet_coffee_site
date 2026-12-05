@@ -5,5 +5,10 @@ npm-debug.log
 .gitignore
 DockerFile
 
+# Fichiers de test et de l'éditeur : inutiles pour faire tourner l'application dans le conteneur
+test
+jest.config.js
+*.iml
+
 #Différence avec .gitignore : j'ajoute .git ici, pour éviter que Docker copie tout l'historique Git dans l'image (inutile et volumineux). Ce fichier sert à accélérer et sécuriser le docker build, pas à gérer ton dépôt Git.
 
