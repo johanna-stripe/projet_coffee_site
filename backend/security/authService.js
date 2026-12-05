@@ -3,7 +3,8 @@ import {
     findUserByEmail,
 } from "../models/userModel.js";
 
-import {errorBuilder} from "../private methods/privateMethods.js";
+import {errorBuilder, logError} from "../private methods/privateMethods.js";
+import {updateLastLogin} from "../models/retentionModel.js";
 import {comparePassword, hashPassword} from "./helper/passwordUtiles.js";
 import {generateToken} from "./helper/tokenUtiles.js";
 
@@ -65,6 +66,13 @@ export const loginUser = async ({email, password})=>{
 
     const passwordIsValid = await comparePassword(password, existingUser.password)
     if(!passwordIsValid) throw errorBuilder('Invalid identifiers',401)
+
+    // sert à repérer les comptes inactifs ; un échec ici ne doit pas empêcher de se connecter
+    try {
+        await updateLastLogin(existingUser.user_id)
+    } catch (error) {
+        logError('Last login update failed', error)
+    }
 
     const token = generateToken(existingUser)
 

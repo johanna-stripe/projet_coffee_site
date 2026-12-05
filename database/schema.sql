@@ -295,6 +295,7 @@ CREATE TABLE `users` (
   `password` varchar(255) NOT NULL,
   `role` enum('USER','ADMIN') NOT NULL DEFAULT 'USER',
   `is_active` tinyint(1) NOT NULL DEFAULT '1',
+  `last_login_at` timestamp NULL DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`user_id`),
