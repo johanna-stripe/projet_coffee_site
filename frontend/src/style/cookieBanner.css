@@ -61,15 +61,6 @@
     background: var(--color-fifth);
 }
 
-.cookie-btn--ghost {
-    background: transparent;
-    border-color: rgba(243, 235, 217, 0.5);
-}
-
-.cookie-btn--ghost:hover {
-    background: rgba(243, 235, 217, 0.1);
-}
-
 @media (max-width: 700px) {
     .cookie-banner {
         flex-direction: column;

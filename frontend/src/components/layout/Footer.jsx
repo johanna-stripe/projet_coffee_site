@@ -54,33 +54,12 @@ const Footer = () => {
                         <li><a href="#brulerie" onClick={(e) => goToSection(e, "brulerie")} className="c-secondary text-decoration-none">Notre brûlerie</a></li>
                         <li><a href="#contact" onClick={(e) => goToSection(e, "contact")} className="c-secondary text-decoration-none">Contact</a></li>
                         <li><Link to={CLIENT_PATHS.mentionsLegales} className="c-secondary text-decoration-none">Mentions légales</Link></li>
+                        <li><Link to={CLIENT_PATHS.privacy} className="c-secondary text-decoration-none">Confidentialité</Link></li>
                         <li><Link to={CLIENT_PATHS.cgv} className="c-secondary text-decoration-none">CGV</Link></li>
                         <li><Link to={CLIENT_PATHS.accessibility} className="c-secondary text-decoration-none">Accessibilité : non conforme</Link></li>
                     </ul>
                 </nav>
 
-                {/* Colonne Newsletter */}
-                <div className="footer-newsletter flex flex-direction-column max-w-300px">
-                    <h2 className="footer-title letter-spacing-3px uppercase font-size-085em c-tertiary">Restez informé</h2>
-                    <p className="footer-text m-top-10px">
-                        Nouveaux arrivages, événements brûlerie, offres exclusives — directement dans votre boîte.
-                    </p>
-                    <form className="newsletter-form flex flex-direction-column gap-10px m-top-20px">
-                        <label htmlFor="newsletter-email" className="sr-only">Votre adresse e-mail</label>
-                        <input
-                            id="newsletter-email"
-                            autoComplete="email"
-                            type="email"
-                            placeholder="votre@email.fr"
-                            className="newsletter-input w-100 p-10px b-transparent border-tertiary c-white form-placeholder"
-                            required
-                        />
-                        <button type="submit"
-                                className="newsletter-submit uppercase letter-spacing-1px c-white b-quaternary p-12px cursor-pointer">
-                            S'abonner
-                        </button>
-                    </form>
-                </div>
 
             </div>
 

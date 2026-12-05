@@ -64,16 +64,18 @@ const MentionsLegales = () => {
                         écrivez-nous à <a href="mailto:bonjour@letempsdunetasse.fr">bonjour@letempsdunetasse.fr</a>.
                         Vous pouvez également introduire une réclamation auprès de la CNIL (www.cnil.fr).
                     </p>
+                    <p>
+                        Le détail figure dans notre{' '}
+                        <a href="/politique-de-confidentialite">politique de confidentialité</a>.
+                    </p>
                 </section>
 
                 <section>
                     <h2>6. Cookies</h2>
                     <p>
-                        Ce site utilise des cookies strictement nécessaires à son fonctionnement (connexion à
-                        votre compte, panier). Ils ne requièrent pas votre consentement. Les cookies
-                        facultatifs, tels que la mesure d'audience, ne sont déposés qu'avec votre accord, que
-                        vous pouvez modifier à tout moment en effaçant les données de ce site dans votre
-                        navigateur.
+                        Ce site utilise uniquement un cookie strictement nécessaire à la connexion à votre
+                        compte. Il ne requiert pas votre consentement. Aucun cookie publicitaire ni de
+                        mesure d'audience n'est déposé.
                     </p>
                 </section>
 
