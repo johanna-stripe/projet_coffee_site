@@ -1,3 +1,4 @@
+import {logError} from "../private methods/privateMethods.js";
 //==============IMPORTS==================
 import {
     getCartByCustomerId,
@@ -73,7 +74,7 @@ export const addItemToCart = async (req, res) => {
         })
 
     } catch (error) {
-        console.log(error)
+        logError('cartController', error)
         return res.status(error.statusCode || 500).json({message: error.message || 'Internal Server error'})
     }
 }
@@ -109,7 +110,7 @@ export const patchOrderItem = async (req, res) => {
         })
 
     } catch (error) {
-        console.log(error)
+        logError('cartController', error)
         return res.status(error.statusCode || 500).json({message: error.message || 'Internal Server error'})
     }
 }

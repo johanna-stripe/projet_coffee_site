@@ -1,3 +1,4 @@
+import {logError} from "../private methods/privateMethods.js";
 //=============================IMPORTS=============================
 import {
     //GET
@@ -21,7 +22,7 @@ export const getAllProducts = async (req, res) => {
         return res.json(products)
 
     } catch (error) {
-        console.log(error)
+        logError('productController', error)
         return res.status(error.statusCode || 500).json({message: error.message || 'Internal Server error'})
     }
 }
@@ -46,7 +47,7 @@ export const getFullInfoFromProducts = async (req, res) => {
         })
 
     } catch (error) {
-        console.log(error)
+        logError('productController', error)
         return res.status(error.statusCode || 500).json({message: error.message || 'Internal Server error'})
     }
 }
@@ -77,7 +78,7 @@ export const createProduct = async (req, res) => {
         })
 
     } catch (error) {
-        console.log(error)
+        logError('productController', error)
         return res.status(error.statusCode || 500).json({message: error.message || 'Internal Server error'})
     }
 }
@@ -99,7 +100,7 @@ export const putProduct = async (req, res) => {
         })
 
     } catch (error) {
-        console.log(error)
+        logError('productController', error)
         return res.status(error.statusCode || 500).json({message: error.message || 'Internal Server error'})
     }
 }
@@ -125,7 +126,7 @@ export const patchProduct = async (req,res)=>{
         })
 
     } catch(error){
-        console.log(error)
+        logError('productController', error)
         return res.status(error.statusCode || 500).json({message: error.message || 'Internal Server error'})
     }
 }
@@ -150,7 +151,7 @@ export const deleteProduct = async (req, res) => {
         })
 
     } catch (error) {
-        console.log(error)
+        logError('productController', error)
         return res.status(error.statusCode || 500).json({message: error.message || 'Internal Server error'})
     }
 }

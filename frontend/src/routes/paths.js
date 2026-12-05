@@ -13,6 +13,7 @@ export const CLIENT_PATHS = {
     quiSommesNous: '/qui-sommes-nous',
     mentionsLegales: '/mentions-legales',
     cgv: '/cgv',
+    privacy: '/politique-de-confidentialite',
     accessibility: '/accessibilite',
     checkout: '/commande',
     orderConfirmation: '/commande/confirmation',

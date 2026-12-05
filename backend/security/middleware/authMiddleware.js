@@ -1,5 +1,5 @@
 import jwt from "jsonwebtoken";
-import {errorBuilder} from "../../private methods/privateMethods.js";
+import {logError, errorBuilder} from "../../private methods/privateMethods.js";
 import {getByIdUser} from "../../models/userModel.js";
 
 //C'est le middleware qui vient avant authorizeRole : il vérifie que l'utilisateur est bien qui il prétend être (authentification), avant que authorizeRole ne vérifie ses droits (autorisation).
@@ -12,7 +12,6 @@ export const authenticate = async (req, res, next) => {
 
         //Decodage du Token (on utilise la bibliothèque de Json Webtoken)
         const decoded = jwt.verify(token, process.env.JWT_SECRET)
-        console.log(decoded)
 
         const user = await getByIdUser(decoded.id)
         /*Ce qu'on va stoker dans decoded est donc notre User (un object)
@@ -49,7 +48,7 @@ export const authenticate = async (req, res, next) => {
         //Tout s'est bien passé → on passe la main au middleware/route suivant.
 
     } catch (error) {
-        console.log(error)
+        logError('Authentication failed', error)
         return res.status(401).json({error: error.message || 'Invalid or expired Token'})
     }
 }

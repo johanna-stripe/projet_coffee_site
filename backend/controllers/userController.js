@@ -8,7 +8,7 @@ import {
     disableUser
 } from "../services/userService.js";
 
-import {errorBuilder} from "../private methods/privateMethods.js";
+import {logError, errorBuilder} from "../private methods/privateMethods.js";
 import bcrypt from "bcrypt";
 import {getByIdUser} from "../models/userModel.js";
 
@@ -25,7 +25,7 @@ export const getAllUsers = async (req, res) => {
         })
 
     } catch (error) {
-        console.log(error)
+        logError('userController', error)
         return res.status(error.statusCode || 500).json({message: error.message || 'Internal Server error'})
     }
 }
@@ -47,7 +47,7 @@ export const getUserById = async (req, res) => {
         })
 
     } catch (error) {
-        console.log(error)
+        logError('userController', error)
         return res.status(error.statusCode || 500).json({message: error.message || 'Internal Server error'})
     }
 }
@@ -67,7 +67,7 @@ export const postUser = async (req, res) => {
         })
 
     } catch (error) {
-        console.log(error)
+        logError('userController', error)
         return res.status(error.statusCode || 500).json({message: error.message || 'Internal Server error'})
     }
 }
@@ -110,7 +110,7 @@ export const updateUser = async (req, res) => {
         return res.json({message: 'User modified successfully', results})
 
     } catch (error) {
-        console.log(error)
+        logError('userController', error)
         return res.status(error.statusCode || 500).json({message: error.message || 'Internal Server error'})
     }
 }
@@ -137,7 +137,7 @@ export const patchUserRole = async (req, res) => {
         })
 
     } catch (error) {
-        console.log(error)
+        logError('userController', error)
         return res.status(error.statusCode || 500).json({message: error.message || 'Internal Server error'})
     }
 }
@@ -158,7 +158,7 @@ export const patchUserActivate = async (req, res) => {
         })
 
     } catch (error) {
-        console.log(error)
+        logError('userController', error)
         return res.status(error.statusCode || 500).json({message: error.message || 'Internal Server error'})
     }
 }
@@ -181,7 +181,7 @@ export const patchUserDeactivate = async (req, res) => {
         })
 
     } catch (error) {
-        console.log(error)
+        logError('userController', error)
         return res.status(error.statusCode || 500).json({message: error.message || 'Internal Server error'})
     }
 }

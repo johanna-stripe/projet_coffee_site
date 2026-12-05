@@ -18,6 +18,7 @@ import {
 } from "../controllers/customerController.js";
 import {authenticate} from "../security/middleware/authMiddleware.js";
 import {authorizeRole} from "../security/middleware/roleMiddleware.js";
+import {exportCustomerData} from "../controllers/exportController.js";
 import {checkCustomerAccess} from "../security/middleware/customerOwnerMiddleware.js";
 
 const router = express.Router();
@@ -36,6 +37,9 @@ router.get('/me', authenticate, getMyProfile)
 router.get('/:id', authenticate, checkCustomerAccess, getCustomerProfile)
 
 router.get('/:id/addresses', authenticate, checkCustomerAccess, getCustomerAddresses)
+
+//Export de ses données personnelles (RGPD)
+router.get('/:id/export', authenticate, checkCustomerAccess, exportCustomerData)
 
 //===================POST========================
 router.post('/', authenticate, authorizeRole('ADMIN'), createCustomer)

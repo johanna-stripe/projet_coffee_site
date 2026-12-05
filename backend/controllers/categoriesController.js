@@ -1,3 +1,4 @@
+import {logError} from "../private methods/privateMethods.js";
 //==================IMPORTS=====================
 import {
     //GET
@@ -95,7 +96,7 @@ export const createACategory = async (req, res) => {
         })
 
     } catch (error) {
-        console.log(error)
+        logError('categoriesController', error)
         res.status(error.statusCode || 500).json({message: error.message || 'Internal Server error'})
     }
 }
@@ -119,7 +120,7 @@ export const putCategory = async (req, res) => {
         })
 
     } catch (error) {
-        console.log(error)
+        logError('categoriesController', error)
         return res.status(error.statusCode || 500).json({message: error.message || 'Internal Server error'})
     }
 }
@@ -143,7 +144,7 @@ export const deleteCategory = async (req, res) => {
             results
         })
     } catch (error) {
-        console.log(error)
+        logError('categoriesController', error)
         return res.status(error.statusCode || 500).json({message: error.message || 'Internal Server error'})
     }
 }

@@ -3,47 +3,46 @@ import {Link} from "react-router-dom";
 import {CLIENT_PATHS} from "../../routes/paths.js";
 import '../../style/cookieBanner.css';
 
-const STORAGE_KEY = 'cookie-consent'; // "accepted" ou "refused"
+// Le site n'utilise que des cookies nécessaires : ils ne demandent pas de consentement,
+// une simple information suffit (pas de boutons Accepter / Refuser qui ne changeraient rien)
+const STORAGE_KEY = 'cookie-notice';
 
 // localStorage peut être indisponible (navigation privée, données bloquées) : on protège chaque accès
-const readChoice = () => {
+const readDismissed = () => {
     try {
-        return localStorage.getItem(STORAGE_KEY);
+        return localStorage.getItem(STORAGE_KEY) === 'read';
     } catch {
-        return null;
+        return false;
     }
 };
 
 const CookieBanner = () => {
-    const [choice, setChoice] = useState(readChoice);
+    const [dismissed, setDismissed] = useState(readDismissed);
 
-    if (choice) return null;
+    if (dismissed) return null;
 
-    const save = (value) => {
+    const close = () => {
         try {
-            localStorage.setItem(STORAGE_KEY, value);
+            localStorage.setItem(STORAGE_KEY, 'read');
         } catch {
-            // pas de stockage possible : le choix ne sera valable que pour cette visite
+            // pas de stockage possible : le message reviendra à la prochaine visite
         }
-        setChoice(value);
+        setDismissed(true);
     };
 
     return (
-        <div className="cookie-banner" role="region" aria-label="Gestion des cookies">
+        <div className="cookie-banner" role="region" aria-label="Information sur les cookies">
             <div className="cookie-text">
                 <span className="cookie-title">Un petit mot sur les cookies</span>
                 <p>
-                    Nous utilisons des cookies nécessaires au fonctionnement du site (compte, panier) et,
-                    avec votre accord, des cookies facultatifs pour améliorer votre expérience.{' '}
-                    <Link to={CLIENT_PATHS.mentionsLegales}>En savoir plus</Link>
+                    Nous utilisons uniquement un cookie nécessaire à la connexion à votre compte.
+                    Aucun cookie publicitaire ni de mesure d'audience.{' '}
+                    <Link to={CLIENT_PATHS.privacy}>En savoir plus</Link>
                 </p>
             </div>
             <div className="cookie-actions">
-                <button type="button" className="cookie-btn cookie-btn--ghost" onClick={() => save('refused')}>
-                    Refuser
-                </button>
-                <button type="button" className="cookie-btn" onClick={() => save('accepted')}>
-                    Accepter
+                <button type="button" className="cookie-btn" onClick={close}>
+                    J'ai compris
                 </button>
             </div>
         </div>

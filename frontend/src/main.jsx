@@ -1,5 +1,11 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+// RGPD : polices servies par notre site, pour ne pas envoyer l'adresse IP des visiteurs à Google
+import '@fontsource/lato/300.css'
+import '@fontsource/lato/400.css'
+import '@fontsource/lato/700.css'
+import '@fontsource/playfair-display/400.css'
+import '@fontsource/playfair-display/400-italic.css'
 import './index.css'
 import './style/settings.css'
 import './style/style.css'

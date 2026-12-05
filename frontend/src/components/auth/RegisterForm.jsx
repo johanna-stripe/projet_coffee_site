@@ -2,6 +2,7 @@ import {EMAIL_REGEX, errorProps, focusFirstError, isPhone} from "../../helper/fo
 import FieldError from "../form/FieldError.jsx";
 import {FaEye, FaEyeSlash} from "react-icons/fa";
 import {useState} from "react";
+import {CLIENT_PATHS} from "../../routes/paths.js";
 import {useAuth} from "../../context/AuthContext.jsx";
 import "../../style/authModal.css"
 
@@ -199,6 +200,14 @@ const RegisterForm = ({onClose, switchToLogin}) => {
                 />
                 <FieldError errors={errors} name="confirmPassword" id="register-confirm"/>
             </div>
+
+            {/* RGPD : on informe au moment de la collecte ; nouvel onglet pour ne pas perdre la saisie */}
+            <p className="m-0 font-size-085em">
+                Vos données servent à gérer votre compte et vos commandes.{" "}
+                <a href={CLIENT_PATHS.privacy} target="_blank" rel="noreferrer">
+                    Politique de confidentialité (nouvel onglet)
+                </a>
+            </p>
 
             <button
                 type="submit"

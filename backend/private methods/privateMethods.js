@@ -70,3 +70,31 @@ export const errorBuilder = (message, statusCode = 400) => {
 
 //promo, commentaire, chat = utiliser Mongo
 //
+
+//==================RGPD : JOURNAUX=====================
+// On n'écrit jamais l'objet d'erreur complet : une erreur MySQL peut contenir les valeurs saisies.
+export const logError = (context, error) => {
+    console.error(`${context}:`, error.code ?? error.statusCode ?? error.name)
+}
+
+//==================RGPD : NOM PUBLIC=====================
+// Majuscule au début de chaque partie d'un prénom ("jean-paul" -> "Jean-Paul")
+const capitalize = (text) => text.replace(/(^|[\s-])\p{L}/gu, (letter) => letter.toUpperCase())
+
+// Raccourcit un nom complet : "Marie Dupont" -> "Marie D."
+export const shortenName = (name) => {
+    const clean = typeof name === 'string' ? name.trim() : ''
+    if (!clean || clean.includes('@')) return 'Client' // jamais d'adresse e-mail en public
+    if (/\s\p{L}\.$/u.test(clean)) return clean // déjà raccourci
+    const parts = clean.split(/[\s._]+/).filter(Boolean)
+    if (parts.length < 2) return capitalize(clean)
+    return `${capitalize(parts[0])} ${parts.at(-1)[0].toUpperCase()}.`
+}
+
+// Nom affiché sous un avis : prénom + initiale du nom, pour ne pas publier l'identité complète
+export const formatPublicName = ({first_name, last_name, username}) => {
+    const first = first_name?.trim()
+    const last = last_name?.trim()
+    if (first && last) return `${capitalize(first)} ${last[0].toUpperCase()}.`
+    return shortenName(username)
+}

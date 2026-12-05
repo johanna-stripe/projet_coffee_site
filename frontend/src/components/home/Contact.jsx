@@ -1,5 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import api from '../../axios/axiosConfig.js';
+import {CLIENT_PATHS} from '../../routes/paths.js';
 import '../../style/contact.css';
 
 const DEMANDES = [
@@ -207,6 +208,9 @@ const Contact = () => {
                                                checked={form.consentement} onChange={handleChange} required/>
                                         <span>J'accepte que mes informations soient utilisées pour répondre à ma demande. *</span>
                                     </label>
+                                    <a href={CLIENT_PATHS.privacy} target="_blank" rel="noreferrer">
+                                        Politique de confidentialité (nouvel onglet)
+                                    </a>
                                     {errors.consentement && <span id="contact-consentement-error" className="contact-error">{errors.consentement}</span>}
                                 </div>
 

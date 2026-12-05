@@ -7,6 +7,7 @@ const SITE_NAME = "Le Temps d'une tasse"
 const TITLES = {
     [CLIENT_PATHS.home]: "Cafés, thés et infusions",
     [CLIENT_PATHS.mentionsLegales]: "Mentions légales",
+    [CLIENT_PATHS.privacy]: "Politique de confidentialité",
     [CLIENT_PATHS.cgv]: "Conditions générales de vente",
     [CLIENT_PATHS.accessibility]: "Accessibilité",
     [CLIENT_PATHS.checkout]: "Commande",

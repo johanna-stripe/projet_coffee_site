@@ -1,3 +1,4 @@
+import {logError} from "../private methods/privateMethods.js";
 //==============IMPORTS==================
 import {
     //GET
@@ -21,7 +22,7 @@ export const getAllOrders = async (req, res) => {
             results
         })
     } catch (error) {
-        console.log(error)
+        logError('orderController', error)
         return res.status(error.statusCode || 500).json({message: error.message || 'Internal Server error'})
     }
 }
@@ -45,7 +46,7 @@ export const getOrderByCustomer = async (req, res) => {
             results
         })
     } catch (error) {
-        console.log(error)
+        logError('orderController', error)
         return res.status(error.statusCode || 500).json({message: error.message || 'Internal Server error'})
     }
 }
@@ -70,7 +71,7 @@ export const getOrderDetail = async (req, res) => {
         })
 
     } catch (error) {
-        console.log(error)
+        logError('orderController', error)
         return res.status(error.statusCode || 500).json({message: error.message || 'Internal Server error'})
     }
 }
@@ -95,7 +96,7 @@ export const createOrder = async(req,res)=>{
         })
 
     } catch (error) {
-        console.log(error)
+        logError('orderController', error)
         return res.status(error.statusCode || 500).json({message: error.message || 'Internal Server error'})
     }
 }
@@ -120,7 +121,7 @@ export const patchOrder = async (req, res) => {
         })
 
     } catch (error) {
-        console.log(error)
+        logError('orderController', error)
         return res.status(error.statusCode || 500).json({message: error.message || 'Internal Server error'})
     }
 }

@@ -1,3 +1,4 @@
+import {logError} from "../private methods/privateMethods.js";
 //==============IMPORTS==================
 import {
     //GET
@@ -10,7 +11,7 @@ import {
     modifyCustomerByPatch,
     modifyCustomerAddressByPatch,
     //DELETE
-    deleteByIdCustomer,
+    deleteAccount,
     deleteByIdCustomerAddress, getMyCustomerProfile,
     setDefaultAddress,
 } from "../services/customerService.js";
@@ -35,7 +36,7 @@ export const getCustomerProfile = async (req, res) => {
         })
 
     } catch (error) {
-        console.log(error)
+        logError('customerController', error)
         return res.status(error.statusCode || 500).json({error: error.message || 'Internal server error'})
     }
 }
@@ -47,7 +48,7 @@ export const getMyProfile = async (req, res) => {
         // req.user.id vient de middleware authenticate
         return res.json(result)
     } catch (error) {
-        console.log(error)
+        logError('customerController', error)
         return res.status(error.statusCode || 500).json({error: error.message || 'Internal Server Error'})
     }
 }
@@ -71,7 +72,7 @@ export const getCustomerAddresses = async (req, res) => {
         })
 
     } catch (error) {
-        console.log(error)
+        logError('customerController', error)
         return res.status(error.statusCode || 500).json({error: error.message || 'Internal server error'})
     }
 }
@@ -93,7 +94,7 @@ export const createCustomer = async (req, res) => {
         })
 
     } catch (error) {
-        console.log(error)
+        logError('customerController', error)
         return res.status(error.statusCode || 500).json({error: error.message || 'Internal server error'})
     }
 }
@@ -117,7 +118,7 @@ export const createCustomerAddress = async (req, res) => {
         })
 
     } catch (error) {
-        console.log(error)
+        logError('customerController', error)
         return res.status(error.statusCode || 500).json({error: error.message || 'Internal server error'})
     }
 }
@@ -139,7 +140,7 @@ export const patchCustomer = async (req, res) => {
         })
 
     } catch (error) {
-        console.log(error)
+        logError('customerController', error)
         return res.status(error.statusCode || 500).json({message: error.message || 'Internal Server error'})
     }
 }
@@ -160,7 +161,7 @@ export const patchCustomerAddress = async (req, res) => {
         })
 
     } catch (error) {
-        console.log(error)
+        logError('customerController', error)
         return res.status(error.statusCode || 500).json({message: error.message || 'Internal Server error'})
     }
 }
@@ -172,17 +173,21 @@ export const deleteCustomerAccount = async (req, res) => {
         const customerId = req.params.id
         if (!customerId) return res.status(400).json({error: 'Customer Id is required'})
 
-        const results = await deleteByIdCustomer(customerId)
-        if (!results) return res.status(404).json({error: 'Customer could not be found'})
+        await deleteAccount(customerId, req.user, req.body?.password)
 
-        return res.json({
-            customerId,
-            message: 'Customer has been deleted',
-            results
-        })
+        // la personne vient de supprimer son propre compte : on la déconnecte
+        if (req.user.customer_id === Number(customerId)) {
+            res.clearCookie('token', {
+                httpOnly: true,
+                secure: process.env.NODE_ENV === 'production',
+                sameSite: 'strict'
+            })
+        }
+
+        return res.json({customerId, message: 'Account has been deleted'})
 
     } catch (error) {
-        console.log(error)
+        logError('customerController', error)
         return res.status(error.statusCode || 500).json({message: error.message || 'Internal Server error'})
     }
 }
@@ -209,7 +214,7 @@ export const deleteCustomerAddress = async (req, res) => {
         })
 
     } catch (error) {
-        console.log(error)
+        logError('customerController', error)
         return res.status(error.statusCode || 500).json({message: error.message || 'Internal Server error'})
 
     }
@@ -232,7 +237,7 @@ export const patchDefaultAddress = async (req, res) => {
         })
 
     } catch (error) {
-        console.log(error)
+        logError('customerController', error)
         return res.status(error.statusCode || 500).json({error: error.message || 'Internal Server error'})
     }
 }

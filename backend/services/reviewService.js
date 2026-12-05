@@ -1,7 +1,7 @@
 //=============================IMPORTS=============================
 import {findReviewsByProductId, findReviewByProductAndUser, insertReview} from "../models/reviewModel.js";
 import {findProductInfoById} from "../models/productModel.js";
-import {errorBuilder} from "../private methods/privateMethods.js";
+import {errorBuilder, formatPublicName, shortenName} from "../private methods/privateMethods.js";
 
 
 //Vérifie que l'id du produit est un entier positif et que le produit existe bien dans MySQL
@@ -18,7 +18,9 @@ const checkProduct = async (rawProductId) => {
 //========================GET REVIEWS=========================
 export const getReviewsByProduct = async (rawProductId) => {
     const productId = await checkProduct(rawProductId)
-    return await findReviewsByProductId(productId)
+    const reviews = await findReviewsByProductId(productId)
+    // les anciens avis contiennent encore le nom complet : on le raccourcit avant de l'envoyer
+    return reviews.map(review => ({...review, username: shortenName(review.username)}))
 }
 
 //========================CREATE REVIEW=========================
@@ -39,7 +41,7 @@ export const createReview = async (rawProductId, user, {rating, comment}) => {
     const review = {
         productId,
         userId: user.user_id,
-        username: user.username,
+        username: formatPublicName(user), // RGPD : "Marie D.", pas le nom complet
         rating,
         comment: comment.trim(),
         createdAt: new Date()
