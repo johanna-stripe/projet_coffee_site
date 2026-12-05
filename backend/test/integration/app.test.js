@@ -1,76 +1,57 @@
-import {describe, expect, jest, test} from "@jest/globals"
+import {beforeEach, describe, expect, jest, test} from "@jest/globals"
 import jwt from "jsonwebtoken";
 import request from "supertest";
-import app from "../../app.js";
-import {getByIdUser} from "../../models/userModel.js";
+
+// En modules ES, jest.mock ne fonctionne pas : il faut unstable_mockModule, puis importer l'application ensuite.
+// Le modèle est simulé pour que le test ne dépende pas d'un utilisateur présent dans la base.
+const mockGetByIdUser = jest.fn()
+jest.unstable_mockModule('../../models/userModel.js', () => ({
+    getByIdUser: mockGetByIdUser,
+    findUserByEmail: jest.fn(),
+    saveUserWithCustomer: jest.fn(),
+    findAllUsers: jest.fn(),
+    updateUserRole: jest.fn(),
+    activate: jest.fn(),
+    deactivate: jest.fn(),
+    updateUserById: jest.fn(),
+}))
+
+const {default: app} = await import("../../app.js")
+
+const fakeAdmin = {user_id: 1, email: "admin2@email.com", role: "ADMIN", is_active: true}
+
+// même contenu de jeton que celui lu par authenticate : l'id de l'utilisateur
+const tokenFor = (user) => jwt.sign(
+    {id: user.user_id},
+    process.env.JWT_SECRET,
+    {expiresIn: '1h'}
+)
 
 describe('API', () => {
 
-    //1ère façon : prendre un id existant et tester ce qu'on a mis du côté de notre route secured-endpoint, ici authenticate + authorizeRole
+    beforeEach(() => {
+        mockGetByIdUser.mockReset()
+    })
 
-    test('Verify authenticate', async () => {
+    // route protégée : elle passe par authenticate puis authorizeRole
+    test('lets an authenticated admin reach the secured route', async () => {
         //Arrange
-        // 1ère étape : authenticate va chercher un cookie token dès que la requête arrive sur le serveur.
-        // On génére un token, de la même façon que dans tokenUtils (attention de bien passer un id qui existe dans notre bdd)
-        const token = jwt.sign(
-            {id: 34},
-            process.env.JWT_SECRET,
-            {expiresIn: process.env.JWT_EXPIRES_IN || '1d'}
-        )
+        mockGetByIdUser.mockResolvedValue(fakeAdmin)
 
         //Act
         const response = await request(app)
             .get('/api/v1/auth/secured-endpoint')
-            .set('Cookie', [`token=${token}`])
-
-        console.log("STATUS :", response.status);
-        console.log("BODY :", response.body);
+            .set('Cookie', [`token=${tokenFor(fakeAdmin)}`])
 
         //Assert
         expect(response.status).toBe(200)
-
+        expect(mockGetByIdUser).toHaveBeenCalledWith(fakeAdmin.user_id)
     })
 
-    //2e façon : simuler un user avec mock
-    jest.mock('../../models/userModel.js', ()=>({
-        getByIdUser: jest.fn()
-    }));
+    test('refuses a request without token', async () => {
+        const response = await request(app).get('/api/v1/auth/secured-endpoint')
 
-    test('Verify authenticate with User Mocked', async () => {
-
-        //Arrange
-        const fakeUser = {
-            user_id: 1,
-            first_name: "admin",
-            last_name: "admin",
-            email: "admin2@email.com",
-            role: "ADMIN",
-            is_active: true
-        };
-        getByIdUser.mockResolvedValue(fakeUser)
-
-        const token = jwt.sign(
-            {
-                id: fakeUser.user_id,
-                email: fakeUser.email,
-                role: fakeUser.role
-            },
-            process.env.JWT_SECRET,
-            {expiresIn: process.env.JWT_EXPIRES_IN || '1d'}
-        );
-
-        //Act
-        const response = await request(app)
-            .get('/api/v1/auth/secured-endpoint')
-            .set('Cookie', [`token=${token}`])
-
-        console.log("STATUS :", response.status);
-        console.log("BODY :", response.body);
-
-        //Assert
-        expect(response.status).toBe(200);
-        expect(getByIdUser).toHaveBeenCalledWith(fakeUser.user_id);
-
+        expect(response.status).toBe(401)
+        expect(mockGetByIdUser).not.toHaveBeenCalled()
     })
-
 })
