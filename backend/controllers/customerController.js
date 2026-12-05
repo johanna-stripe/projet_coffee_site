@@ -150,7 +150,7 @@ export const patchCustomerAddress = async (req, res) => {
         const addressId = req.params.address_id
         if (!addressId) return res.status(400).json({error: 'Address Id is required'})
 
-        const results = await modifyCustomerAddressByPatch(addressId, req.body)
+        const results = await modifyCustomerAddressByPatch(req.params.id, addressId, req.body)
         if (!results || results.affectedRows === 0) return res.status(404).json({error: 'Customer address could not be modified'})
 
         return res.json({

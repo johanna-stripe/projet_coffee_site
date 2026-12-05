@@ -58,7 +58,7 @@ export const getOrderDetail = async (req, res) => {
         if (!orderId) {
             return res.status(400).json({error: 'Order id is required'})
         }
-        const results = await getOrderDetailByOrderId(orderId)
+        const results = await getOrderDetailByOrderId(orderId, req.user)
         if (!results) {
             return res.status(404).json({error: 'Order could not be found'})
         }
@@ -82,11 +82,6 @@ export const createOrder = async(req,res)=>{
         const customerId = req.params.customer_id
         if (!customerId) {
             return res.status(400).json({error: 'Customer id is required'})
-        }
-
-        // un client ne peut commander que pour lui-même (l'admin peut tout faire)
-        if (req.user.role !== 'ADMIN' && Number(req.user.customer_id) !== Number(customerId)) {
-            return res.status(403).json({error: 'Forbidden'})
         }
 
         if (!req.body) {
