@@ -13,6 +13,12 @@ const EMPTY_FORM = {nom: '', email: '', telephone: '', demande: '', message: '',
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_REGEX = /^\+?\d{6,15}$/;
 
+// Relie un champ à son message d'erreur : le lecteur d'écran lit l'erreur en arrivant sur le champ (RGAA 11.10)
+const errorProps = (errors, name, id) => ({
+    'aria-invalid': Boolean(errors[name]),
+    'aria-describedby': errors[name] ? `${id}-error` : undefined,
+});
+
 const Contact = () => {
     const [form, setForm] = useState(EMPTY_FORM);
     const [errors, setErrors] = useState({});
@@ -45,11 +51,11 @@ const Contact = () => {
 
     const validate = () => {
         const newErrors = {};
-        if (!form.nom.trim()) newErrors.nom = 'Veuillez indiquer votre prénom et nom.';
+        if (!form.nom.trim()) newErrors.nom = 'Veuillez indiquer votre prénom et nom. Exemple : Marie Dupont';
         if (!form.email.trim()) newErrors.email = 'Veuillez indiquer votre e-mail.';
-        else if (!EMAIL_REGEX.test(form.email.trim())) newErrors.email = 'Adresse e-mail invalide.';
+        else if (!EMAIL_REGEX.test(form.email.trim())) newErrors.email = 'Adresse e-mail invalide. Exemple : nom@domaine.fr';
         if (form.telephone.trim() && !PHONE_REGEX.test(form.telephone.trim().replace(/[\s.\-()]/g, ''))) {
-            newErrors.telephone = 'Numéro de téléphone invalide.';
+            newErrors.telephone = 'Numéro de téléphone invalide. Exemple : 06 12 34 56 78';
         }
         if (!DEMANDES.includes(form.demande)) newErrors.demande = 'Veuillez choisir un sujet.';
         if (!form.message.trim()) newErrors.message = 'Veuillez écrire votre message.';
@@ -63,7 +69,11 @@ const Contact = () => {
         e.preventDefault();
         const newErrors = validate();
         setErrors(newErrors);
-        if (Object.keys(newErrors).length > 0) return;
+        if (Object.keys(newErrors).length > 0) {
+            // on emmène le focus sur le premier champ à corriger
+            e.target.elements[Object.keys(newErrors)[0]]?.focus();
+            return;
+        }
 
         setSending(true);
         try {
@@ -89,7 +99,7 @@ const Contact = () => {
     };
 
     return (
-        <section id="contact" className="contact">
+        <section id="contact" className="contact" tabIndex={-1}>
             <div className="contact-inner">
                 <div className="contact-infos">
                     <span className="contact-eyebrow">Parlons café</span>
@@ -134,7 +144,7 @@ const Contact = () => {
 
                 <div className="contact-card">
                     {sent ? (
-                        <div className="contact-success" role="status">
+                        <div className="contact-success" role="status" tabIndex={-1} ref={(el) => el?.focus()}>
                             <h3>Merci !</h3>
                             <p>Votre message a bien été envoyé. Nous vous répondrons très vite.</p>
                             <button type="button" className="contact-btn" onClick={() => setSent(false)}>
@@ -147,67 +157,68 @@ const Contact = () => {
                             <h3 className="contact-card-title">Dites-nous tout</h3>
 
                             <form className="contact-form" onSubmit={handleSubmit} noValidate>
+                                <p className="contact-field-full">Les champs marqués * sont obligatoires.</p>
                                 <div className="contact-field">
-                                    <label htmlFor="contact-nom">Votre nom*</label>
-                                    <input id="contact-nom" name="nom" type="text" placeholder="Marie Dupont"
+                                    <label htmlFor="contact-nom">Votre nom *</label>
+                                    <input id="contact-nom" name="nom" {...errorProps(errors, 'nom', 'contact-nom')} type="text" placeholder="Marie Dupont"
                                            value={form.nom} onChange={handleChange}
                                            autoComplete="name" required maxLength={100}/>
-                                    {errors.nom && <span className="contact-error">{errors.nom}</span>}
+                                    {errors.nom && <span id="contact-nom-error" className="contact-error">{errors.nom}</span>}
                                 </div>
 
                                 <div className="contact-field">
                                     <label htmlFor="contact-email">Adresse e-mail *</label>
-                                    <input id="contact-email" name="email" type="email" placeholder="vous@exemple.com"
+                                    <input id="contact-email" name="email" {...errorProps(errors, 'email', 'contact-email')} type="email" placeholder="vous@exemple.com"
                                            value={form.email} onChange={handleChange}
                                            autoComplete="email" required maxLength={255}/>
-                                    {errors.email && <span className="contact-error">{errors.email}</span>}
+                                    {errors.email && <span id="contact-email-error" className="contact-error">{errors.email}</span>}
                                 </div>
 
                                 <div className="contact-field">
                                     <label htmlFor="contact-telephone">Téléphone</label>
-                                    <input id="contact-telephone" name="telephone" type="tel" placeholder="06 01 23 34 56"
+                                    <input id="contact-telephone" name="telephone" {...errorProps(errors, 'telephone', 'contact-telephone')} type="tel" placeholder="06 01 23 34 56"
                                            value={form.telephone} onChange={handleChange}
                                            autoComplete="tel" maxLength={20}/>
-                                    {errors.telephone && <span className="contact-error">{errors.telephone}</span>}
+                                    {errors.telephone && <span id="contact-telephone-error" className="contact-error">{errors.telephone}</span>}
                                 </div>
 
                                 <div className="contact-field">
                                     <label htmlFor="contact-demande">Votre demande *</label>
-                                    <select id="contact-demande" name="demande" value={form.demande}
+                                    <select id="contact-demande" name="demande" {...errorProps(errors, 'demande', 'contact-demande')} value={form.demande}
                                             onChange={handleChange} required>
                                         <option value="" disabled>Choisir un sujet</option>
                                         {DEMANDES.map((d) => <option key={d} value={d}>{d}</option>)}
                                     </select>
-                                    {errors.demande && <span className="contact-error">{errors.demande}</span>}
+                                    {errors.demande && <span id="contact-demande-error" className="contact-error">{errors.demande}</span>}
                                 </div>
 
                                 <div className="contact-field contact-field-full">
                                     <label htmlFor="contact-message">Votre message *</label>
-                                    <textarea id="contact-message" name="message" rows="5"
+                                    <textarea id="contact-message" name="message" {...errorProps(errors, 'message', 'contact-message')} rows="5"
                                               placeholder="Comment pouvons-nous vous aider ?"
                                               value={form.message} onChange={handleChange}
                                               required minLength={10} maxLength={5000}/>
-                                    {errors.message && <span className="contact-error">{errors.message}</span>}
+                                    {errors.message && <span id="contact-message-error" className="contact-error">{errors.message}</span>}
                                 </div>
 
                                 <div className="contact-field contact-field-full">
                                     <label className="contact-consent" htmlFor="contact-consentement">
-                                        <input id="contact-consentement" name="consentement" type="checkbox"
+                                        <input id="contact-consentement" name="consentement" {...errorProps(errors, 'consentement', 'contact-consentement')} type="checkbox"
                                                checked={form.consentement} onChange={handleChange} required/>
                                         <span>J'accepte que mes informations soient utilisées pour répondre à ma demande. *</span>
                                     </label>
-                                    {errors.consentement && <span className="contact-error">{errors.consentement}</span>}
+                                    {errors.consentement && <span id="contact-consentement-error" className="contact-error">{errors.consentement}</span>}
                                 </div>
 
                                 <div className="contact-field contact-field-full">
                                     <label htmlFor="contact-captcha">
                                         Vérification anti-robot : {captcha ? captcha.question : 'chargement…'} *
                                     </label>
-                                    <input id="contact-captcha" name="captchaAnswer" type="text" inputMode="numeric"
+                                    <input id="contact-captcha" name="captchaAnswer" {...errorProps(errors, 'captchaAnswer', 'contact-captcha')} type="text" inputMode="numeric"
                                            placeholder="Votre réponse"
                                            value={form.captchaAnswer} onChange={handleChange}
                                            autoComplete="off" required maxLength={3}/>
-                                    {errors.captchaAnswer && <span className="contact-error" role="alert">{errors.captchaAnswer}</span>}
+                                    {errors.captchaAnswer && <span id="contact-captcha-error" className="contact-error" role="alert">{errors.captchaAnswer}</span>}
                                     <button type="button" className="contact-captcha-reload" onClick={loadCaptcha}>
                                         Autre question
                                     </button>

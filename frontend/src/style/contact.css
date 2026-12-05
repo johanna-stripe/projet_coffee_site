@@ -96,7 +96,7 @@
     display: block;
     margin-top: 5px;
     font-size: 11px;
-    opacity: 0.5;
+    opacity: 0.75;
 }
 
 /* ---------- Carte formulaire ---------- */
@@ -175,7 +175,7 @@
 
 .contact-field input::placeholder,
 .contact-field textarea::placeholder {
-    color: rgba(144, 91, 39, 0.55);
+    color: var(--color-tertiary);
 }
 
 .contact-field input:focus,

@@ -3,7 +3,7 @@ import {useAuth} from "../context/AuthContext.jsx";
 import {Navigate, useNavigate} from "react-router-dom";
 import {IoShieldCheckmarkOutline} from "react-icons/io5";
 import {CLIENT_PATHS} from "../routes/paths.js";
-import {useEffect, useState} from "react";
+import {useEffect, useRef, useState} from "react";
 import api from "../axios/axiosConfig.js";
 import {getShippingCost, SHIPPING_METHODS} from "../helper/shipping.js";
 import "../style/checkout.css";
@@ -35,6 +35,15 @@ const CheckoutPage = () => {
     const [shippingMethod, setShippingMethod] = useState('standard')   // valeurs de l'ENUM : standard, express
     const [paymentMethod, setPaymentMethod] = useState('card')      // valeurs de l'ENUM : card, paypal, transfer
 
+    const titleRef = useRef(null)
+    const previousStep = useRef(step)
+    // changement d'étape : le focus va sur le nouveau titre, qui est alors annoncé
+    useEffect(() => {
+        if (previousStep.current === step) return
+        previousStep.current = step
+        titleRef.current?.focus({preventScroll: true})
+    }, [step])
+
     // Les hooks (useState, useEffect...) passent TOUJOURS avant les "if ... return"
     useEffect(() => {
         if (isAccountOpen) return   // la fenêtre Mon compte est ouverte : on recharge les adresses à sa fermeture
@@ -61,7 +70,7 @@ const CheckoutPage = () => {
         fetchAddresses()
     }, [isAccountOpen]);
 
-    if (authLoading || cartLoading) return <p>Chargement...</p>
+    if (authLoading || cartLoading) return <p role="status">Chargement...</p>
     if (!isAuthenticated) return <Navigate to={CLIENT_PATHS.home} replace/>
     if (items.length === 0) return <Navigate to={CLIENT_PATHS.home} replace/>
 
@@ -129,14 +138,16 @@ const CheckoutPage = () => {
 
                 {/* Étapes : 01 Livraison, 02 Paiement */}
                 <ol className="checkout-stepper">
-                    <li className={`checkout-stepper-item ${step === 1 ? 'is-active' : 'is-done'}`}>
+                    <li className={`checkout-stepper-item ${step === 1 ? 'is-active' : 'is-done'}`}
+                        aria-current={step === 1 ? 'step' : undefined}>
                         <button type="button" onClick={() => goToStep(1)} disabled={step === 1}>
                             <span className="checkout-stepper-dot">01</span>
                             <span className="checkout-stepper-label">Livraison</span>
                         </button>
                     </li>
                     <li className="checkout-stepper-line" aria-hidden="true"></li>
-                    <li className={`checkout-stepper-item ${step === 2 ? 'is-active' : ''}`}>
+                    <li className={`checkout-stepper-item ${step === 2 ? 'is-active' : ''}`}
+                        aria-current={step === 2 ? 'step' : undefined}>
                         <span className="checkout-stepper-dot">02</span>
                         <span className="checkout-stepper-label">Paiement</span>
                     </li>
@@ -145,24 +156,24 @@ const CheckoutPage = () => {
                 <div className="checkout-layout">
                     <div className="checkout-main">
                         {/* le panier est un panneau latéral (monté dans App.jsx) : on le rouvre, il n'y a pas de page panier */}
-                        <button type="button" className="checkout-return" onClick={openCart}>← Retour au panier</button>
+                        <button type="button" className="checkout-return" onClick={openCart}><span aria-hidden="true">← </span>Retour au panier</button>
 
                         {step === 1 && (
                             <>
                                 <span className="checkout-eyebrow">Vos coordonnées</span>
-                                <h1 className="checkout-title">Où souhaitez-vous être livré ?</h1>
+                                <h1 className="checkout-title" ref={titleRef} tabIndex={-1}>Où souhaitez-vous être livré ?</h1>
                                 <p className="checkout-subtitle">Choisissez une de vos adresses enregistrées.</p>
 
                                 <section className="checkout-card">
-                                    <h2 className="checkout-card-title">Adresse de livraison</h2>
-                                    {addressesLoading && <p className="checkout-message">Chargement de vos adresses...</p>}
-                                    {error && <p className="checkout-error">{error}</p>}
+                                    <h2 id="shipping-address-title" className="checkout-card-title">Adresse de livraison</h2>
+                                    {addressesLoading && <p role="status" className="checkout-message">Chargement de vos adresses...</p>}
+                                    {error && <p role="alert" className="checkout-error">{error}</p>}
                                     {!addressesLoading && !error && addresses.length === 0 && (
                                         <p className="checkout-message">
                                             Vous n'avez pas encore d'adresse enregistrée. Ajoutez-en une dans votre compte pour commander.
                                         </p>
                                     )}
-                                    <div className="checkout-rows">
+                                    <div className="checkout-rows" role="radiogroup" aria-labelledby="shipping-address-title">
                                         {renderAddressRows('shipping', shippingAddressId, setShippingAddressId)}
                                     </div>
                                     {/* ouvre la fenêtre Mon compte directement sur l'onglet « Mes adresses » */}
@@ -173,8 +184,8 @@ const CheckoutPage = () => {
                                 </section>
 
                                 <section className="checkout-card">
-                                    <h2 className="checkout-card-title">Mode de livraison</h2>
-                                    <div className="checkout-rows">
+                                    <h2 id="shipping-method-title" className="checkout-card-title">Mode de livraison</h2>
+                                    <div className="checkout-rows" role="radiogroup" aria-labelledby="shipping-method-title">
                                         {SHIPPING_METHODS.map(method => {
                                             const price = getShippingCost(subtotal, method.value)
                                             return renderRow({
@@ -201,11 +212,11 @@ const CheckoutPage = () => {
                         {step === 2 && (
                             <>
                                 <span className="checkout-eyebrow">Dernière étape</span>
-                                <h1 className="checkout-title">Comment souhaitez-vous payer ?</h1>
+                                <h1 className="checkout-title" ref={titleRef} tabIndex={-1}>Comment souhaitez-vous payer ?</h1>
                                 <p className="checkout-subtitle">Aucun paiement réel n'est effectué sur ce site.</p>
 
                                 <section className="checkout-card">
-                                    <h2 className="checkout-card-title">Adresse de facturation</h2>
+                                    <h2 id="billing-title" className="checkout-card-title">Adresse de facturation</h2>
                                     <label className="checkout-check">
                                         <input type="checkbox" checked={sameAsShipping}
                                                onChange={(e) => setSameAsShipping(e.target.checked)}/>
@@ -213,15 +224,15 @@ const CheckoutPage = () => {
                                     </label>
                                     {/* name="billing" différent de "shipping" : sinon les deux groupes de radios se mélangent */}
                                     {!sameAsShipping && (
-                                        <div className="checkout-rows">
+                                        <div className="checkout-rows" role="radiogroup" aria-labelledby="billing-title">
                                             {renderAddressRows('billing', billingAddressId, setBillingAddressId)}
                                         </div>
                                     )}
                                 </section>
 
                                 <section className="checkout-card">
-                                    <h2 className="checkout-card-title">Moyen de paiement</h2>
-                                    <div className="checkout-rows">
+                                    <h2 id="payment-title" className="checkout-card-title">Moyen de paiement</h2>
+                                    <div className="checkout-rows" role="radiogroup" aria-labelledby="payment-title">
                                         {PAYMENT_METHODS.map(method => renderRow({
                                             key: method.value,
                                             name: 'payment',
@@ -234,7 +245,7 @@ const CheckoutPage = () => {
                                     </div>
                                 </section>
 
-                                {submitError && <p className="checkout-error">{submitError}</p>}
+                                {submitError && <p role="alert" className="checkout-error">{submitError}</p>}
                                 <button type="button" className="checkout-submit" onClick={handleSubmit} disabled={!canSubmit}>
                                     {isSubmitting ? 'Validation...' : 'Valider la commande'}
                                 </button>
@@ -252,8 +263,8 @@ const CheckoutPage = () => {
                             {items.map(item => (
                                 <li key={item.product_id} className="checkout-item">
                                     <div className="checkout-item-image">
-                                        <img src={item.product_image_url} alt={item.product_name}/>
-                                        <span className="checkout-item-badge">{item.quantity}</span>
+                                        <img src={item.product_image_url} alt=""/>
+                                        <span className="checkout-item-badge"><span className="sr-only">Quantité : </span>{item.quantity}</span>
                                     </div>
                                     <div>
                                         <p className="checkout-item-name">{item.product_name}</p>
@@ -278,7 +289,7 @@ const CheckoutPage = () => {
                         </div>
 
                         <p className="checkout-note">
-                            <IoShieldCheckmarkOutline/>
+                            <IoShieldCheckmarkOutline aria-hidden="true"/>
                             Le paiement est fictif : aucun paiement réel n'est effectué.
                         </p>
                     </aside>

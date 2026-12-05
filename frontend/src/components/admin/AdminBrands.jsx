@@ -50,6 +50,7 @@ const AdminBrands = () => {
     useEffect(() => {
         if (editing !== null) {
             panelRef.current?.scrollIntoView({behavior: 'smooth', block: 'center'});
+            panelRef.current?.focus({preventScroll: true});
         }
     }, [editing]);
 
@@ -81,7 +82,10 @@ const AdminBrands = () => {
 
     const save = async (e) => {
         e.preventDefault();
-        if (!name.trim()) return setFormError('Le nom de la marque est obligatoire.');
+        if (!name.trim()) {
+            e.target.querySelector('[name="brand_name"]').focus();
+            return setFormError('Le nom de la marque est obligatoire. Exemple : Kusmi Tea');
+        }
 
         setSaving(true);
         try {
@@ -120,7 +124,7 @@ const AdminBrands = () => {
         <div className="admin-products">
             <div className="admin-products-header">
                 <div>
-                    <h3 className="font-size-2em c-secondary m-bottom-5px">Marques</h3>
+                    <h1 className="font-size-2em c-secondary m-bottom-5px">Marques</h1>
                     <p className="font-size-125em subtitle c-secondary m-0">Les marques et fournisseurs rattachés aux produits</p>
                 </div>
                 <button type="button" className="admin-products-add" onClick={openCreate}>
@@ -128,7 +132,7 @@ const AdminBrands = () => {
                 </button>
             </div>
 
-            {error && <p className="purchase-error">{error}</p>}
+            {error && <p role="alert" className="purchase-error">{error}</p>}
             {success && <p className="admin-products-success" role="status">{success}</p>}
 
             {loaded && !error && brands.length === 0 && (
@@ -149,17 +153,17 @@ const AdminBrands = () => {
 
             {visibleBrands.length > 0 && (
                 <div className="admin-table-wrapper">
-                    <table className="admin-table">
+                    <table className="admin-table" aria-label="Liste (marques)">
                         <thead>
                         <tr>
-                            <th>Marque</th>
-                            <th>Produits</th>
+                            <th scope="col">Marque</th>
+                            <th scope="col">Produits</th>
                         </tr>
                         </thead>
                         <tbody>
                         {visibleBrands.map(brand => (
                             <tr key={brand.brand_id} onClick={() => openEdit(brand)} className="admin-row-clickable">
-                                <td>{brand.brand_name}</td>
+                                <td><button type="button" className="btn-reset">{brand.brand_name}</button></td>
                                 <td>{productCount(brand.brand_id)}</td>
                             </tr>
                         ))}
@@ -169,10 +173,10 @@ const AdminBrands = () => {
             )}
 
             {editing !== null && (
-                <form className="admin-order-detail" ref={panelRef} onSubmit={save} noValidate>
+                <form className="admin-order-detail" ref={panelRef} tabIndex={-1} onSubmit={save} noValidate>
                     <div className="admin-order-detail-head">
                         <div>
-                            <h4 className="admin-order-detail-title">{isCreating ? 'Nouvelle marque' : editing.brand_name}</h4>
+                            <h2 className="admin-order-detail-title">{isCreating ? 'Nouvelle marque' : editing.brand_name}</h2>
                             {!isCreating && <span className="admin-users-role">{productCount(editing.brand_id)} produit(s)</span>}
                         </div>
                         <button type="button" className="admin-order-detail-close" aria-label="Fermer" onClick={closePanel}>✕</button>
@@ -181,11 +185,12 @@ const AdminBrands = () => {
                     <div className="admin-products-grid">
                         <label className="admin-products-field admin-products-field-wide">
                             <span>Nom de la marque *</span>
-                            <input type="text" maxLength={100} value={name} onChange={(e) => setName(e.target.value)}/>
+                            <input type="text" name="brand_name" aria-invalid={Boolean(formError)}
+                                   aria-describedby={formError ? "admin-form-error" : undefined} maxLength={100} value={name} onChange={(e) => setName(e.target.value)}/>
                         </label>
                     </div>
 
-                    {formError && <p className="purchase-error" role="alert">{formError}</p>}
+                    {formError && <p id="admin-form-error" className="purchase-error" role="alert">{formError}</p>}
 
                     <div className="admin-products-actions">
                         <button type="submit" className="admin-products-add" disabled={saving}>

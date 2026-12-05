@@ -1,3 +1,6 @@
+import {EMAIL_REGEX, errorProps, focusFirstError} from "../../helper/formErrors.js";
+import FieldError from "../form/FieldError.jsx";
+import {FaEye, FaEyeSlash} from "react-icons/fa";
 import {useState} from "react";
 import {useAuth} from "../../context/AuthContext.jsx";
 import "../../style/authModal.css"
@@ -12,6 +15,7 @@ const LoginForm = ({onClose, switchToRegister}) => {
 
     const [showPassword, setShowPassword] = useState(false)
     const [error, setError] = useState('')
+    const [errors, setErrors] = useState({})
     const [isLoading, setIsLoading] = useState(false)
 
     const handleChange = (e) => {
@@ -24,6 +28,11 @@ const LoginForm = ({onClose, switchToRegister}) => {
     const handleSubmit = async (e) => {
         e.preventDefault()
         setError('')
+        const found = {}
+        if (!EMAIL_REGEX.test(user.email.trim())) found.email = 'Saisissez une adresse e-mail valide. Exemple : nom@domaine.fr'
+        if (!user.password) found.password = 'Saisissez votre mot de passe.'
+        setErrors(found)
+        if (focusFirstError(e.target, found)) return
         setIsLoading(true)
         try {
             await login(user)
@@ -39,46 +48,50 @@ const LoginForm = ({onClose, switchToRegister}) => {
     return (
         <form
         className="auth-form flex flex-direction-column gap-20px"
-        onSubmit={handleSubmit}>
-            {error && (<p className="auth-error c-redC1121F font-size-085em">{error}</p>)}
+        onSubmit={handleSubmit} noValidate>
+            {error && (<p role="alert" className="auth-error c-redC1121F font-size-085em">{error}</p>)}
 
             <div className="flex flex-direction-column gap-20px">
                 <div className="flex flex-direction-column gap-5px flex-1">
-                    <label className="letter-spacing-1px c-tertiary uppercase font-size-085em">
+                    <label htmlFor="login-email" className="letter-spacing-1px c-tertiary uppercase font-size-085em">
                         Adresse e-mail
                     </label>
                     <input
-                        type="text"
-                        name="email"
+                        id="login-email" {...errorProps(errors, "email", "login-email")} autoComplete="username"
+                        type="email"
                         placeholder="votre@email.com"
                         value={user.email}
                         onChange={handleChange}
                         className="auth-input p-10px border-none c-secondary form-placeholder"
                         required
                     />
+                    <FieldError errors={errors} name="email" id="login-email"/>
                 </div>
 
                 <div className="flex flex-direction-column gap-5px position-relative">
-                    <label className="letter-spacing-1px c-tertiary uppercase font-size-085em">
+                    <label htmlFor="login-password" className="letter-spacing-1px c-tertiary uppercase font-size-085em">
                         Mot de passe
                     </label>
-                    <input
-                        type={showPassword ? "text" : "password"}
-                        name="password"
-                        value={user.password}
-                        onChange={handleChange}
-                        placeholder="••••••••••"
-                        className="auth-input p-10px border-none c-secondary form-placeholder"
-                        required
-                    />
-                    <button
-                    type="button"
-                    className="auth-toggle-password position-absolute right-0 bottom-0 cursor-pointer b-none border-none c-secondary c-tertiary bottom-05em "
-                    onClick={()=>setShowPassword(prevState => !prevState)}
-                    aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
-                    >
-                        👁
-                    </button>
+                    <div className="position-relative flex flex-direction-column">
+                        <input
+                            id="login-password" {...errorProps(errors, "password", "login-password")} autoComplete="current-password"
+                            type={showPassword ? "text" : "password"}
+                            value={user.password}
+                            onChange={handleChange}
+                            placeholder="••••••••••"
+                            className="auth-input p-10px border-none c-secondary form-placeholder"
+                            required
+                        />
+                        <button
+                        type="button"
+                        className="auth-toggle-password position-absolute right-0 bottom-0 cursor-pointer b-none border-none c-secondary c-tertiary bottom-05em "
+                        onClick={()=>setShowPassword(prevState => !prevState)}
+                        aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+                        >
+                            {showPassword ? <FaEyeSlash aria-hidden="true"/> : <FaEye aria-hidden="true"/>}
+                        </button>
+                    </div>
+                    <FieldError errors={errors} name="password" id="login-password"/>
                 </div>
 
                 <button
@@ -91,12 +104,12 @@ const LoginForm = ({onClose, switchToRegister}) => {
 
                 <p className="text-align-center font-size-085em">
                     Pas encore de compte ?{" "}
-                    <span
-                        className="auth-switch c-tertiary cursor-pointer text-decoration-none"
+                    <button type="button"
+                        className="btn-reset auth-switch c-tertiary"
                         onClick={switchToRegister}
                     >
-                    Créer un compte
-                </span>
+                        Créer un compte
+                    </button>
                 </p>
             </div>
         </form>

@@ -104,17 +104,18 @@
         font-size: 1.2em;
         border-bottom: 1px solid rgba(51, 27, 10, 0.1);
     }
+    .navBar .menu-button { width: 100%; }
     .navBar .menu li::after { display: none; } /* pas de soulignement au survol sur tactile */
 
     /* ---------- Slider ---------- */
-    .slider { height: 420px; }
+    .slider { height: max(420px, 35em); }
     .slider-text {
         left: 8%;
         right: 8%;
         max-width: none;
         height: auto;
     }
-    .slider-text h1 { font-size: 2.6em; }
+    .slider-text .slider-title { font-size: 2.6em; }
     .slider-text p { font-size: 1.2em; }
     .slider-arrow { width: 36px; height: 36px; font-size: 1rem; }
     .slider-arrow-prev { left: 10px; }
@@ -225,8 +226,8 @@
 
     .navBar .logo img { height: 48px; }
 
-    .slider { height: 380px; }
-    .slider-text h1 { font-size: 2em; }
+    .slider { height: max(380px, 31.7em); }
+    .slider-text .slider-title { font-size: 2em; }
     .slider-text p { font-size: 1.1em; margin: 0 0 10px; }
     .slider-text a { font-size: 1.1em; padding: 10px 14px; }
     .slider-arrow { display: none; } /* les points de pagination suffisent */

@@ -47,6 +47,14 @@
     line-height: 1.8;
 }
 
+/* les listes reprennent la taille et l'interligne des paragraphes */
+.legal-inner ul {
+    margin: 0 0 12px;
+    padding-left: 20px;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
 .legal-inner a {
     color: var(--color-quaternary);
 }
@@ -59,5 +67,5 @@
 .legal-inner .legal-update {
     margin-top: 40px;
     font-size: 12px;
-    opacity: 0.6;
+    opacity: 0.8;
 }

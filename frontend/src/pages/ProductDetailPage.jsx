@@ -31,13 +31,17 @@ const ProductDetailPage = () => {
         loadProduct()
     }, [id]) // se relance à chaque changement d'id : un clic sur un autre produit met la fiche à jour
 
-    if (loading) return <p>Chargement...</p>
-    if (error) return <p>{error}</p>
+    useEffect(() => {
+        if (product) document.title = `${product.product_name} – Le Temps d'une tasse`
+    }, [product])
+
+    if (loading) return <main><p role="status">Chargement...</p></main>
+    if (error) return <main><h1>{error}</h1></main>
 
     // key : quand on change de produit, React recrée le composant (la quantité repart à 1)
     // ProductDetail renvoie (product, quantity) alors que addToCart attend (product_id, quantity)
     return (
-        <>
+        <main>
             <ProductDetail
                 key={product.product_id}
                 product={product}
@@ -45,7 +49,7 @@ const ProductDetailPage = () => {
             />
             {/* avis clients, stockés dans MongoDB */}
             <ProductReviews key={`reviews-${product.product_id}`} productId={product.product_id}/>
-        </>
+        </main>
     )
 };
 

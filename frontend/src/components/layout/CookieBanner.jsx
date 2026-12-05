@@ -29,7 +29,7 @@ const CookieBanner = () => {
     };
 
     return (
-        <div className="cookie-banner" role="dialog" aria-label="Gestion des cookies">
+        <div className="cookie-banner" role="region" aria-label="Gestion des cookies">
             <div className="cookie-text">
                 <span className="cookie-title">Un petit mot sur les cookies</span>
                 <p>

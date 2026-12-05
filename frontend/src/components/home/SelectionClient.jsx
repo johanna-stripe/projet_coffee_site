@@ -42,7 +42,7 @@ const SelectionClient = () => {
             <div className="selection-client__list">
                 {products.map((product) => (
                     <div key={product.product_id} className="selection-client__item b-primary">
-                        <ProductCard product={product}/>
+                        <ProductCard product={product} headingLevel="h3"/>
                     </div>
                 ))}
             </div>

@@ -26,6 +26,8 @@ import AdminDashboard from "./components/admin/AdminDashboard.jsx";
 import AdminProducts from "./components/admin/AdminProducts.jsx";
 import AdminCategories from "./components/admin/AdminCategories.jsx";
 import AdminBrands from "./components/admin/AdminBrands.jsx";
+import PageTitle from "./components/layout/PageTitle.jsx";
+import Accessibility from "./pages/Accessibility.jsx";
 
 
 export default function App() {
@@ -34,9 +36,15 @@ export default function App() {
             <AuthProvider>
                 <CartProvider>
                     <ScrollToTop/>
+                    <PageTitle/>
+                    {/* premier élément atteint avec Tab : permet de sauter le menu */}
+                    <a href="#content" className="skip-link">Aller au contenu</a>
+                    {/* placé au début : au clavier, on peut répondre sans traverser toute la page */}
+                    <CookieBanner/>
                     <TopBanner/>
                     <NavBar/>
                     {/* mettre la nav bar ici comme ça elle engloble toutes les routes */}
+                    <div id="content" tabIndex={-1}>
                     <Routes>
                         <Route element={<AdminRoute/>}>           {/* garde : qui peut entrer */}
                             <Route element={<AdminLayout/>}>      {/* cadre : menu + Outlet */}
@@ -63,13 +71,15 @@ export default function App() {
                         <Route path={CLIENT_PATHS.cgv} element={<Cgv/>}/>
                         <Route path={CLIENT_PATHS.checkout} element={<CheckoutPage/>}/>
                         <Route path={CLIENT_PATHS.orderConfirmation} element={<OrderConfirmationPage/>}/>
+                        <Route path={CLIENT_PATHS.accessibility} element={<Accessibility/>}/>
                     </Routes>
+                    </div>
                     <TrustBadges/>
                     <Footer/>
                     <CartDrawer/>
-                    <CookieBanner/>
                 </CartProvider>
             </AuthProvider>
         </BrowserRouter>
     );
 }
+

@@ -70,7 +70,7 @@
 }
 
 .product-detail__caption {
-    margin-top: 12px;
+    margin: 12px 0 0; /* haut, côtés, bas : pas de marge basse sur ce paragraphe */
     text-align: center;
     font-size: 1em;
     color: var(--color-tertiary);
@@ -263,7 +263,10 @@
     border-bottom: 1px solid rgba(64, 43, 33, 0.2);
 }
 
+/* column-reverse : la valeur s'affiche au-dessus, mais le libellé reste lu en premier */
 .product-detail__brew div {
+    display: flex;
+    flex-direction: column-reverse;
     padding: 0 10px;
     text-align: center;
 }

@@ -1,3 +1,5 @@
+import {EMAIL_REGEX, errorProps, focusFirstError, isPhone} from "../../helper/formErrors.js";
+import FieldError from "../form/FieldError.jsx";
 import {FaCheck, FaPen} from "react-icons/fa";
 import {RxCross2} from "react-icons/rx";
 import {formatDateFR, formatDateISO} from "../../helper/helper.jsx";
@@ -30,6 +32,8 @@ const UserInformation = () => {
     })
 
     const [error, setError] = useState('')
+    const [errors, setErrors] = useState({})
+    const [success, setSuccess] = useState('')
 
     useEffect(() => {
         if (user) {
@@ -47,6 +51,8 @@ const UserInformation = () => {
 
 
     const handleEditClick = (e) => {
+        setErrors({})
+        setSuccess('')
         setModifyUser({
             first_name: userAccount.first_name,
             last_name: userAccount.last_name,
@@ -70,6 +76,12 @@ const UserInformation = () => {
     const handleSubmit = async (e) => {
         e.preventDefault()
         setError('')
+        setSuccess('')
+        const found = {}
+        if (!EMAIL_REGEX.test((modifyUser.email || '').trim())) found.email = 'Saisissez une adresse e-mail valide. Exemple : nom@domaine.fr'
+        if (modifyUser.phone?.trim() && !isPhone(modifyUser.phone)) found.phone = 'Numéro invalide. Exemple : 06 12 34 56 78'
+        setErrors(found)
+        if (focusFirstError(e.target, found)) return
 
         const userId = user.user_id || user.id;
         if (!userId) {
@@ -94,12 +106,16 @@ const UserInformation = () => {
             }));
             updateUser(modifyUser)
             setIsEditing(false)
+            setSuccess('Vos informations ont été mises à jour.')
         } catch (err) {
             setError(err.response?.data?.message || err.message || 'Échec de la mise à jour');
         }
     }
 
     if (!user) return null;
+
+    // un <label> n'a de sens qu'avec un champ : en simple lecture, on affiche un <span>
+    const Label = isEditing ? "label" : "span"
 
     return (
         <>
@@ -112,16 +128,16 @@ const UserInformation = () => {
                 <div className="flex gap-15px">
                     {isEditing ? "" : (
                         <button
-                            className="align-self-center m-right-50px b-none p-10px flex cursor-pointer"
+                            className="align-self-center m-right-50px b-none border-none p-10px flex cursor-pointer"
                             onClick={handleEditClick}
                         >
-                            <FaPen size={15} color={"var(--color-secondary)"}/>
+                            <FaPen size={15} color={"var(--color-secondary)"} aria-hidden="true"/>
                             <span className="m-left-10px c-secondary">Modifier</span>
                         </button>)}
 
                     {isEditing ? (
                         <button
-                            className="align-self-center m-right-50px b-none p-10px flex cursor-pointer"
+                            className="align-self-center m-right-50px b-none border-none p-10px flex cursor-pointer"
                             onClick={() => setIsEditing(false)}
                         >
                             <RxCross2 size={15} color={"var(--color-secondary)"}/>
@@ -147,12 +163,14 @@ const UserInformation = () => {
             <div className="info-grid flex flex-direction-column m-top-20px m-bottom-20px">
                 <form
                     onSubmit={handleSubmit}
+                    noValidate
                 >
                     <div className="flex m-bottom-20px">
                         <div className="info-field w-45 flex-1 flex flex-direction-column">
-                            <label className="c-tertiary">PRÉNOM</label>
+                            <Label htmlFor={isEditing ? "info-first-name" : undefined} className="c-tertiary">PRÉNOM</Label>
                             {isEditing ? (
                                 <input
+                                    id="info-first-name" autoComplete="given-name"
                                     type="text"
                                     name="first_name"
                                     value={modifyUser.first_name}
@@ -165,9 +183,10 @@ const UserInformation = () => {
                             }
                         </div>
                         <div className="info-field w-45 flex-1 flex flex-direction-column">
-                            <label className="c-tertiary">NOM</label>
+                            <Label htmlFor={isEditing ? "info-last-name" : undefined} className="c-tertiary">NOM</Label>
                             {isEditing ? (
                                 <input
+                                    id="info-last-name" autoComplete="family-name"
                                     type="text"
                                     name="last_name"
                                     value={modifyUser.last_name}
@@ -183,30 +202,36 @@ const UserInformation = () => {
 
                     <div className="flex m-bottom-20px">
                         <div className="info-field w-45 flex-1 flex flex-direction-column">
-                            <label className="c-tertiary">ADRESSE E-MAIL</label>
+                            <Label htmlFor={isEditing ? "info-email" : undefined} className="c-tertiary">ADRESSE E-MAIL</Label>
                             {isEditing ? (
+                                <>
                                 <input
-                                    type="text"
-                                    name="email"
+                                    id="info-email" {...errorProps(errors, "email", "info-email")} autoComplete="email"
+                                    type="email"
                                     value={modifyUser.email}
                                     onChange={handleModifyChange}
                                     className="auth-input p-top-5px p-bottom-5px border-none font-size-14px w-50 m-0 c-secondary form-placeholder"
                                 />
+                                <FieldError errors={errors} name="email" id="info-email"/>
+                                </>
                             ) : (
                                 <p className="p-top-5px p-bottom-5px w-50 m-0 font-size-14px c-secondary form-placeholder">{userAccount.email || '-'}</p>
                             )
                             }
                         </div>
                         <div className="info-field w-45 flex-1 flex flex-direction-column">
-                            <label className="c-tertiary uppercase">téléphone</label>
+                            <Label htmlFor={isEditing ? "info-phone" : undefined} className="c-tertiary uppercase">téléphone</Label>
                             {isEditing ? (
+                                <>
                                 <input
+                                    id="info-phone" {...errorProps(errors, "phone", "info-phone")} autoComplete="tel"
                                     type="tel"
-                                    name="phone"
                                     value={modifyUser.phone}
                                     onChange={handleModifyChange}
                                     className="auth-input p-top-5px p-bottom-5px border-none font-size-14px w-50 m-0 c-secondary form-placeholder"
                                 />
+                                <FieldError errors={errors} name="phone" id="info-phone"/>
+                                </>
                             ) : (
                                 <p className="p-top-5px p-bottom-5px w-50 m-0 font-size-14px c-secondary form-placeholder">{userAccount.phone || '-'}</p>
                             )
@@ -215,9 +240,10 @@ const UserInformation = () => {
                     </div>
 
                     <div className="info-field w-45 flex-1 flex flex-direction-column">
-                        <label className="c-tertiary uppercase">date de naissance</label>
+                        <Label htmlFor={isEditing ? "info-birth-date" : undefined} className="c-tertiary uppercase">date de naissance</Label>
                         {isEditing ? (
                             <input
+                                id="info-birth-date" autoComplete="bday"
                                 type="date"
                                 name="birth_date"
                                 value={formatDateISO(modifyUser.birth_date)}
@@ -229,11 +255,12 @@ const UserInformation = () => {
                         )
                         }
                     </div>
-                    {error && <p style={{color: "red"}}>{error}</p>}
+                    {error && <p role="alert" className="c-redC1121F">{error}</p>}
+                    <p role="status" className="c-quaternary">{success}</p>
                     {isEditing ? (
                         <button
                             type="submit"
-                            className="align-self-center m-right-50px m-top-10px b-none p-10px flex cursor-pointer"
+                            className="align-self-center m-right-50px m-top-10px b-none border-none p-10px flex cursor-pointer"
                         ><FaCheck size={15} color={"var(--color-secondary)"} className="m-right-10px"/>Valider
                         </button>
                     ) : ""}

@@ -65,7 +65,7 @@ const ProductFooter = ({categoryId}) => {
     }))
 
     return (
-        <footer className="product-footer">
+        <section className="product-footer" aria-label="Notre savoir-faire">
             {items.map((item, index) => (
                 <div key={index} className="product-footer__item">
                     <span className="product-footer__number">
@@ -77,7 +77,7 @@ const ProductFooter = ({categoryId}) => {
                     </div>
                 </div>
             ))}
-        </footer>
+        </section>
     );
 };
 

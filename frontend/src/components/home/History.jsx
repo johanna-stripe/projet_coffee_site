@@ -5,6 +5,7 @@ const History = () => {
     return (
         <section className="flex history"
         id="brulerie"
+        tabIndex={-1}
         >
             <div className="flex-1 flex position-relative m-right-20px justify-content-right history-image">
                 <img
@@ -19,7 +20,7 @@ const History = () => {
             </div>
 
             <div className="flex-1 flex flex-direction-column m-left-20px history-text align-self-center gap-20px">
-                <h5 className="m-0 c-secondary font-size-125em letter-spacing-3px">Notre Histoire</h5>
+                <p className="m-0 c-secondary font-bold font-size-125em letter-spacing-3px">Notre Histoire</p>
                 <h2 className="m-0 font-size-3em">
                     Découvrir <br/>
                     <span className="history-accent">la brûlerie</span>

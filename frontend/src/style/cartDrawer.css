@@ -169,7 +169,7 @@
     font-size: 0.95em;
     letter-spacing: 2px;
     text-transform: uppercase;
-    color: #b9a98f;
+    color: var(--color-tertiary);
 }
 
 .cart-item__name {
@@ -179,7 +179,7 @@
 
 .cart-item__weight {
     margin-bottom: 10px !important;
-    color: #b9a98f;
+    color: var(--color-tertiary);
     font-size: 1.1em;
 }
 

@@ -7,8 +7,8 @@ export default function AdminLayout() {
     return (
         <div className="admin-layout">
             <aside className="admin-sidebar">
-                <h2 className="admin-title">Administration</h2>
-                <nav className="admin-nav">
+                <p className="admin-title font-bold">Administration</p>
+                <nav className="admin-nav" aria-label="Administration">
                     {/* NavLink ajoute automatiquement la classe "active" sur le lien de la page courante */}
                     {/* end : sans ça « Tableau de bord » (/admin) resterait actif sur toutes les pages /admin/... */}
                     <NavLink to={CLIENT_PATHS.admin} end>Tableau de bord</NavLink>

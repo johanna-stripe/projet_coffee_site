@@ -34,13 +34,13 @@ const SearchPage = () => {
 
     return (
         <main className="product-page">
-            <h2>Résultats pour « {query} »</h2>
-            {!loading && !error && <p>{results.length} produit(s)</p>}
+            <h1 className="font-size-3em">Résultats pour « {query} »</h1>
+            <p role="status">{!loading && !error ? `${results.length} produit(s)` : ""}</p>
             <section className="product-grid" aria-busy={loading}>
                 {loading
                     ? Array.from({length: SKELETON_COUNT}, (_, i) => <div key={i} className="product-skeleton"/>)
                     : error
-                        ? <p>{error}</p>
+                        ? <p role="alert">{error}</p>
                         : results.length > 0
                             ? results.map((product) => <ProductCard key={product.product_id} product={product}/>)
                             : <p>Aucun produit ne correspond à votre recherche.</p>}

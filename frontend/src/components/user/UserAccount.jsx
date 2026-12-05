@@ -16,11 +16,14 @@ import UserAddresses from "./UserAddresses.jsx";
 import UserPurchases from "./UserPuscharses.jsx";
 import UserSecurity from "./UserSecurity.jsx";
 import {CLIENT_PATHS} from "../../routes/paths.js";
+import useDialog from "../../helper/useDialog.js";
 
 
-const UserAccount = ({isOpen, onClose, initialMode = "UserInformation"}) => {
+// La fenêtre n'est créée que lorsqu'elle est ouverte : ses hooks sont ainsi toujours appelés dans le même ordre
+const UserAccount = (props) => props.isOpen ? <UserAccountDialog {...props}/> : null;
 
-    if (!isOpen) return null;
+const UserAccountDialog = ({onClose, initialMode = "UserInformation"}) => {
+    const dialogRef = useDialog(true, onClose)
 
     const {user, logout, isAdmin} = useAuth()
     const [mode, setMode] = useState(initialMode)   // onglet affiché à l'ouverture
@@ -49,57 +52,72 @@ const UserAccount = ({isOpen, onClose, initialMode = "UserInformation"}) => {
             onClick={onClose}
         >
             <div className="auth-modal account-modal position-relative b-primary w-80 h-80"
+                 ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="account-title" tabIndex={-1}
                  onClick={(e) => e.stopPropagation()}>
                 <button
                     className="auth-close font-size-150em p-15px position-absolute top-0 right-0 cursor-pointer c-tertiary b-none border-none"
                     onClick={onClose}
                     aria-label="Fermer"
                 >
-                    ✕
+                    <span aria-hidden="true">✕</span>
                 </button>
-                <h3 className="text-align-center font-size-2em c-tertiary">
-                    Bienvenue {userAccount.first_name} {userAccount.last_name}</h3>
+                <h2 id="account-title" className="text-align-center font-size-2em c-tertiary">
+                    Bienvenue {userAccount?.first_name} {userAccount?.last_name}</h2>
 
                 <div className="flex side-menu">
                     <div className="sidebar flex flex-25 flex-direction-column">
                         <ul className="list-none text-align-left font-size-125em c-secondary m-right-20px">
-                            <li className={`menu-item flex align-items-center p-10px m-top-30px cursor-pointer ${mode === "UserInformation" ? "active" : ""}`}
-                                onClick={() => setMode("UserInformation")}>
-                                <span><FaInfoCircle size={19} alt="info"
-                                                    className={`menu-icon m-right-15px ${mode === "UserInformation" ? "active" : ""}`}/></span> Mes
-                                informations
+                            <li>
+                                <button type="button"
+                                        className={`btn-reset menu-item w-100 flex align-items-center p-10px m-top-30px ${mode === "UserInformation" ? "active" : ""}`}
+                                        aria-current={mode === "UserInformation" ? "true" : undefined}
+                                        onClick={() => setMode("UserInformation")}>
+                                    <span><FaInfoCircle size={19} aria-hidden="true"
+                                        className={`menu-icon m-right-15px ${mode === "UserInformation" ? "active" : ""}`}/></span> Mes informations
+                                </button>
                             </li>
-                            <li className={`menu-item flex align-items-center p-10px m-top-30px cursor-pointer ${mode === "UserAddresses" ? "active" : ""}`}
-                                onClick={() => setMode("UserAddresses")}
-                            >
-                                <span><FaAddressBook size={19} alt="address"
-                                                     className={`menu-icon m-right-15px ${mode === "UserAddresses" ? "active" : ""}`}/></span> Mes
-                                adresses
+                            <li>
+                                <button type="button"
+                                        className={`btn-reset menu-item w-100 flex align-items-center p-10px m-top-30px ${mode === "UserAddresses" ? "active" : ""}`}
+                                        aria-current={mode === "UserAddresses" ? "true" : undefined}
+                                        onClick={() => setMode("UserAddresses")}>
+                                    <span><FaAddressBook size={19} aria-hidden="true"
+                                        className={`menu-icon m-right-15px ${mode === "UserAddresses" ? "active" : ""}`}/></span> Mes adresses
+                                </button>
                             </li>
-                            <li className={`menu-item flex align-items-center p-10px m-top-30px cursor-pointer ${mode === "UserPurchases" ? "active" : ""}`}
-                                onClick={() => setMode("UserPurchases")}>
-                                <span><FaShoppingCart size={19} alt="achat"
-                                                      className={`menu-icon m-right-15px ${mode === "UserPurchases" ? "active" : ""}`}/></span> Mes
-                                achats
+                            <li>
+                                <button type="button"
+                                        className={`btn-reset menu-item w-100 flex align-items-center p-10px m-top-30px ${mode === "UserPurchases" ? "active" : ""}`}
+                                        aria-current={mode === "UserPurchases" ? "true" : undefined}
+                                        onClick={() => setMode("UserPurchases")}>
+                                    <span><FaShoppingCart size={19} aria-hidden="true"
+                                        className={`menu-icon m-right-15px ${mode === "UserPurchases" ? "active" : ""}`}/></span> Mes achats
+                                </button>
                             </li>
-                            <li className={`menu-item flex align-items-center p-10px m-top-30px cursor-pointer ${mode === "UserSecurity" ? "active" : ""}`}
-                                onClick={() => setMode("UserSecurity")}>
-                                <span><FaLock size={19} alt="security"
-                                              className={`menu-icon m-right-15px ${mode === "UserSecurity" ? "active" : ""}`}/></span> Sécurité
+                            <li>
+                                <button type="button"
+                                        className={`btn-reset menu-item w-100 flex align-items-center p-10px m-top-30px ${mode === "UserSecurity" ? "active" : ""}`}
+                                        aria-current={mode === "UserSecurity" ? "true" : undefined}
+                                        onClick={() => setMode("UserSecurity")}>
+                                    <span><FaLock size={19} aria-hidden="true"
+                                        className={`menu-icon m-right-15px ${mode === "UserSecurity" ? "active" : ""}`}/></span> Sécurité
+                                </button>
                             </li>
                             {isAdmin && (
-                                <li className="menu-item flex align-items-center p-10px m-top-30px cursor-pointer">
+                                <li>
                                     <Link to={CLIENT_PATHS.admin} onClick={onClose}
-                                          className="flex align-items-center">
-                                        <span><FaUserShield size={19} alt="admin"
+                                          className="menu-item flex align-items-center p-10px m-top-30px">
+                                        <span><FaUserShield size={19} aria-hidden="true"
                                                             className="menu-icon m-right-15px"/></span> Administration
                                     </Link>
                                 </li>
                             )}
-                            <li className="menu-item logout flex align-items-center p-10px m-top-30px cursor-pointer"
-                                onClick={handleLogout}>
-                                <span><RiLogoutBoxRLine size={19} alt="logout"
-                                                        className="menu-icon m-right-15px"/></span> Se déconnecter
+                            <li>
+                                <button type="button" className="btn-reset menu-item logout w-100 flex align-items-center p-10px m-top-30px"
+                                        onClick={handleLogout}>
+                                    <span><RiLogoutBoxRLine size={19} aria-hidden="true"
+                                                            className="menu-icon m-right-15px"/></span> Se déconnecter
+                                </button>
                             </li>
                         </ul>
                     </div>

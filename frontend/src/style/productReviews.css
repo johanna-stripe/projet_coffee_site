@@ -113,7 +113,7 @@
     background: none;
     font-size: 3em;
     line-height: 1;
-    color: rgba(144, 91, 39, 0.35);
+    color: var(--color-tertiary);
     cursor: pointer;
     transition: color 0.15s ease;
 }

@@ -9,7 +9,7 @@ export default function AdminRoute() {
 
     // On ne sait pas encore si l'utilisateur est connecté (appel /auth/me en cours) :
     // on attend plutôt que de rediriger à tort un admin qui vient de recharger la page.
-    if (authLoading) return <p>Chargement...</p>
+    if (authLoading) return <p role="status">Chargement...</p>
 
     // Pas admin (ou pas connecté) -> retour à l'accueil
     if (!isAdmin) return <Navigate to={CLIENT_PATHS.home} replace/>

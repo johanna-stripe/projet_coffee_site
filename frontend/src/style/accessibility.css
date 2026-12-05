@@ -1,0 +1,111 @@
+/* ===== Règles d'accessibilité (RGAA) : chargées en dernier, voir main.jsx ===== */
+
+/* Texte lu par les lecteurs d'écran mais invisible à l'écran */
+.sr-only {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* Lien d'évitement : hors de l'écran tant qu'il n'a pas le focus (RGAA 12.7) */
+.skip-link {
+    position: absolute;
+    top: 8px;
+    left: -9999px;
+    z-index: 2000;
+    padding: 12px 20px;
+    background: var(--color-primary);
+    color: var(--color-secondary);
+    font-size: 1.2em;
+}
+
+.skip-link:focus { left: 8px; }
+
+/* Focus visible partout (RGAA 10.7) : un trait fin, aux couleurs du site.
+   !important : plusieurs feuilles de style supprimaient le contour avec outline: none. */
+:focus-visible {
+    outline: 2px solid var(--focus-color, var(--color-tertiary)) !important;
+    outline-offset: 3px;
+}
+
+/* sur les fonds foncés, le trait passe en brun clair pour rester visible */
+.slider, .product-header, .product-footer, .cart-drawer__header, .cookie-banner,
+.contact, .selection-client, .auth-header, .product-card__actions {
+    --focus-color: var(--color-accent-on-dark);
+}
+
+/* zones claires posées dans une section foncée */
+.contact-card, .selection-client__item {
+    --focus-color: var(--color-tertiary);
+}
+
+/* l'image coupe ce qui dépasse : le trait est dessiné à l'intérieur */
+.product-card__actions a:focus-visible { outline-offset: -4px; }
+
+/* recherche : un seul cadre autour de toute la barre, pas un second autour du champ */
+.searchBar-input:focus-visible { outline: none !important; }
+
+/* zones qui reçoivent le focus par le code seulement : pas de cadre autour de toute la page */
+#content:focus-visible,
+section[tabindex="-1"]:focus-visible,
+[role="dialog"]:focus-visible,
+h1[tabindex="-1"]:focus-visible {
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+/* Bouton sans apparence de bouton. :where() a une priorité nulle : les autres classes restent prioritaires */
+:where(.btn-reset) {
+    padding: 0;
+    border: none;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-align: inherit;
+    cursor: pointer;
+}
+
+/* Animations réduites si la personne l'a demandé dans son système */
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* ===== Champs de formulaire : un seul trait, en bas, partout ===== */
+/* la barre de recherche, les cases à cocher et les boutons radio gardent leur propre apparence */
+:is(input:not([type="checkbox"], [type="radio"], .searchBar-input), select, textarea) {
+    border-style: solid !important;
+    border-width: 0 0 1px !important;
+    border-color: var(--color-tertiary) !important;
+    border-radius: 0 !important;
+}
+
+/* champ actif : le trait s'épaissit (RGAA 10.7), sans cadre autour */
+:is(input:not([type="checkbox"], [type="radio"], .searchBar-input), select, textarea):focus {
+    outline: none !important;
+    border-color: var(--color-quaternary) !important;
+    box-shadow: 0 2px 0 0 var(--color-quaternary) !important;
+}
+
+/* mode « contraste élevé » de Windows : les ombres disparaissent, on remet un contour */
+@media (forced-colors: active) {
+    :is(input, select, textarea):focus { outline: 2px solid !important; }
+}
+
+/* message d'erreur placé sous un champ */
+.field-error {
+    display: block;
+    color: #a01822;
+    font-size: 1em;
+}

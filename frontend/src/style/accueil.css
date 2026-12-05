@@ -4,6 +4,11 @@
     touch-action: pan-y;
 }
 
+/* hauteur en em : le carrousel grandit avec le texte (500px par défaut, RGAA 10.4) */
+.slider {
+    height: max(500px, 41.7em);
+}
+
 /* --- Texte superposé --- */
 .slider-text {
     top: 50%;
@@ -15,9 +20,11 @@
 
 }
 
-.slider-text h2 {
-    font-size: 2.8rem;
-    line-height: 1.1;
+/* même apparence que l'ancien titre h1 */
+.slider-text .slider-title {
+    margin: 0;
+    font-size: 4em;
+    font-weight: bold;
 }
 
 .slider-text p {
@@ -60,7 +67,7 @@
 /* --- Points de pagination --- */
 .slider-dots {
     position: absolute;
-    bottom: 25px;
+    bottom: 14px;
     left: 50%;
     transform: translateX(-50%);
     display: flex;
@@ -68,15 +75,41 @@
     z-index: 2;
 }
 
+/* zone cliquable de 24px de haut ; le trait visible reste fin */
 .dot {
     width: 30px;
-    height: 2px;
-    background: rgba(255, 255, 255, 0.4);
+    height: 24px;
+    padding: 0;
+    border: none;
+    background: linear-gradient(rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.55)) center / 100% 2px no-repeat;
+    cursor: pointer;
 }
 
 .dot.active {
-    background: white;
+    background-color: transparent; /* annule le fond de la classe .active du menu compte */
+    background-image: linear-gradient(white, white);
+    background-size: 100% 4px;
 }
+
+/* petit bouton rond, discret, à côté des points */
+.slider-pause {
+    position: absolute;
+    right: 30px;
+    bottom: 12px;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.35);
+    color: white;
+}
+
+.slider-pause:hover { background: rgba(0, 0, 0, 0.65); }
 
 
 /*********************Selection client*********************/
@@ -96,8 +129,8 @@
 .selection-client__more {
     margin-top: 50px;
     padding: 16px 40px;
-    border: 1px solid var(--color-quaternary);
-    color: var(--color-quaternary);
+    border: 1px solid var(--color-primary);
+    color: var(--color-primary); /* le vert sur brun foncé était illisible */
     font-family: "Lato", sans-serif;
     font-size: 1.2em;
     letter-spacing: 3px;
@@ -107,8 +140,14 @@
 }
 
 .selection-client__more:hover {
-    background: var(--color-quaternary);
-    color: var(--color-primary);
+    background: var(--color-primary);
+    color: var(--color-secondary);
+}
+
+/* textes brun clair placés sur un fond foncé */
+.selection-client > .slider-eyebrow,
+.slider-text .c-tertiary {
+    color: var(--color-accent-on-dark);
 }
 
 /* padding autour du texte uniquement : l'image reste pleine largeur (page produits non concernée) */
@@ -165,7 +204,7 @@
 .history { height: 740px; }
 .history-image { height: 600px; align-self: center; margin-left: 50px; }
 .history-text { margin-right: 220px; }
-.history-stats { gap: 60px; }
+.history-stats { flex-wrap: wrap; gap: 20px 60px; } /* passe à la ligne sur petit écran (RGAA 10.11) */
 .history-stat-value { font-size: 1.8em; font-weight: 700; color: var(--color-quaternary); line-height: 1.1; }
 .history-accent { font-family: "Playfair Display", serif; font-style: italic; font-weight: 400; }
 

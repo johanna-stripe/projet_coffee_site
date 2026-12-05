@@ -60,6 +60,7 @@ const AdminProducts = () => {
     const [editing, setEditing] = useState(null);
     const [form, setForm] = useState(EMPTY_FORM);
     const [formError, setFormError] = useState('');
+    const [errorField, setErrorField] = useState(null);   // champ à corriger (null : erreur venue du serveur)
     const [saving, setSaving] = useState(false);
     const [success, setSuccess] = useState('');
     const [confirmDelete, setConfirmDelete] = useState(false);
@@ -138,6 +139,7 @@ const AdminProducts = () => {
     useEffect(() => {
         if (editing !== null) {
             panelRef.current?.scrollIntoView({behavior: 'smooth', block: 'start'});
+            panelRef.current?.focus({preventScroll: true});
         }
     }, [editing]);
 
@@ -190,22 +192,31 @@ const AdminProducts = () => {
 
     const setField = (name) => (e) => setForm({...form, [name]: e.target.value});
 
+    // relie le champ fautif au message affiché en bas du formulaire
+    const invalid = (name) => ({
+        name,
+        'aria-invalid': errorField === name,
+        'aria-describedby': errorField === name ? 'product-form-error' : undefined,
+    });
+
     const validateForm = () => {
-        if (!form.product_name.trim()) return 'Le nom du produit est obligatoire.';
-        if (!form.product_description.trim()) return 'La description est obligatoire.';
-        if (!form.category_id) return 'Choisissez une catégorie.';
-        if (form.price === '' || Number(form.price) < 0 || Number.isNaN(Number(form.price))) return 'Le prix doit être un nombre positif ou nul.';
-        if (!/^\d+$/.test(String(form.stock))) return 'Le stock doit être un nombre entier positif ou nul.';
+        if (!form.product_name.trim()) return ['product_name', 'Le nom du produit est obligatoire. Exemple : Moka Sidamo'];
+        if (!form.product_description.trim()) return ['product_description', 'La description est obligatoire.'];
+        if (!form.category_id) return ['category_id', 'Choisissez une catégorie.'];
+        if (form.price === '' || Number(form.price) < 0 || Number.isNaN(Number(form.price))) return ['price', 'Le prix doit être un nombre positif ou nul. Exemple : 12.50'];
+        if (!/^\d+$/.test(String(form.stock))) return ['stock', 'Le stock doit être un nombre entier positif ou nul. Exemple : 20'];
         const image = form.product_image_url.trim();
-        if (image && !/^(\/|https?:\/\/)/i.test(image)) return "L'adresse de l'image doit commencer par / ou http(s)://";
-        return '';
+        if (image && !/^(\/|https?:\/\/)/i.test(image)) return ['product_image_url', "L'adresse de l'image doit commencer par / ou http(s)://"];
+        return null;
     };
 
     const saveProduct = async (e) => {
         e.preventDefault();
         const problem = validateForm();
+        setErrorField(problem?.[0] ?? null);
         if (problem) {
-            setFormError(problem);
+            setFormError(problem[1]);
+            e.target.querySelector(`[name="${problem[0]}"]`)?.focus();
             return;
         }
 
@@ -263,7 +274,7 @@ const AdminProducts = () => {
         <div className="admin-products">
             <div className="admin-products-header">
                 <div>
-                    <h3 className="font-size-2em c-secondary m-bottom-5px">Produits</h3>
+                    <h1 className="font-size-2em c-secondary m-bottom-5px">Produits</h1>
                     <p className="font-size-125em subtitle c-secondary m-0">Le catalogue de la boutique : prix, stock et fiches</p>
                 </div>
                 <button type="button" className="admin-products-add" onClick={openCreate}>
@@ -271,7 +282,7 @@ const AdminProducts = () => {
                 </button>
             </div>
 
-            {error && <p className="purchase-error">{error}</p>}
+            {error && <p role="alert" className="purchase-error">{error}</p>}
             {success && <p className="admin-products-success" role="status">{success}</p>}
 
             {loaded && !error && products.length === 0 && (
@@ -324,16 +335,16 @@ const AdminProducts = () => {
 
             {visibleProducts.length > 0 && (
                 <div className="admin-table-wrapper">
-                    <table className="admin-table">
+                    <table className="admin-table" aria-label="Liste (produits)">
                         <thead>
                         <tr>
-                            <th>Image</th>
-                            <th>Nom</th>
-                            <th>Type</th>
-                            <th>Catégorie</th>
-                            <th>Marque</th>
-                            <th>Prix</th>
-                            <th>Stock</th>
+                            <th scope="col">Image</th>
+                            <th scope="col">Nom</th>
+                            <th scope="col">Type</th>
+                            <th scope="col">Catégorie</th>
+                            <th scope="col">Marque</th>
+                            <th scope="col">Prix</th>
+                            <th scope="col">Stock</th>
                         </tr>
                         </thead>
                         <tbody>
@@ -346,7 +357,7 @@ const AdminProducts = () => {
                                         ? <img className="admin-products-thumb" src={product.product_image_url} alt=""/>
                                         : <span className="admin-products-thumb admin-products-thumb-empty">-</span>}
                                 </td>
-                                <td>{product.product_name}</td>
+                                <td><button type="button" className="btn-reset">{product.product_name}</button></td>
                                 <td>{TYPE_LABELS[getProductType(product)]}</td>
                                 <td>{product.category_name}</td>
                                 <td>{product.brand_name || '-'}</td>
@@ -376,12 +387,12 @@ const AdminProducts = () => {
             )}
 
             {editing !== null && (
-                <form className="admin-order-detail admin-products-form" ref={panelRef} onSubmit={saveProduct} noValidate>
+                <form className="admin-order-detail admin-products-form" ref={panelRef} tabIndex={-1} onSubmit={saveProduct} noValidate>
                     <div className="admin-order-detail-head">
                         <div>
-                            <h4 className="admin-order-detail-title">
+                            <h2 className="admin-order-detail-title">
                                 {isCreating ? 'Nouveau produit' : form.product_name || 'Modifier le produit'}
-                            </h4>
+                            </h2>
                             {!isCreating && <span className="admin-users-role">{TYPE_LABELS[form.product_type]}</span>}
                         </div>
                         <button type="button" className="admin-order-detail-close" aria-label="Fermer" onClick={closePanel}>✕</button>
@@ -401,12 +412,12 @@ const AdminProducts = () => {
 
                         <label className="admin-products-field admin-products-field-wide">
                             <span>Nom *</span>
-                            <input type="text" maxLength={150} value={form.product_name} onChange={setField('product_name')}/>
+                            <input type="text" maxLength={150} value={form.product_name} {...invalid('product_name')} onChange={setField('product_name')}/>
                         </label>
 
                         <label className="admin-products-field">
                             <span>Catégorie *</span>
-                            <select className="admin-status-select" value={form.category_id} onChange={setField('category_id')}>
+                            <select className="admin-status-select" value={form.category_id} {...invalid('category_id')} onChange={setField('category_id')}>
                                 <option value="">Choisir…</option>
                                 {categories.map(category => (
                                     <option key={category.category_id} value={category.category_id}>{categoryLabel(category)}</option>
@@ -426,22 +437,22 @@ const AdminProducts = () => {
 
                         <label className="admin-products-field">
                             <span>Prix (€) *</span>
-                            <input type="number" min="0" step="0.01" value={form.price} onChange={setField('price')}/>
+                            <input type="number" min="0" step="0.01" value={form.price} {...invalid('price')} onChange={setField('price')}/>
                         </label>
 
                         <label className="admin-products-field">
                             <span>Stock *</span>
-                            <input type="number" min="0" step="1" value={form.stock} onChange={setField('stock')}/>
+                            <input type="number" min="0" step="1" value={form.stock} {...invalid('stock')} onChange={setField('stock')}/>
                         </label>
 
                         <label className="admin-products-field admin-products-field-full">
                             <span>Description *</span>
-                            <textarea rows={4} maxLength={2000} value={form.product_description} onChange={setField('product_description')}/>
+                            <textarea rows={4} maxLength={2000} value={form.product_description} {...invalid('product_description')} onChange={setField('product_description')}/>
                         </label>
 
                         <label className="admin-products-field admin-products-field-full">
                             <span>Image (chemin du site ou adresse https)</span>
-                            <input type="text" placeholder="/images/sachets/mon-cafe.png" value={form.product_image_url} onChange={setField('product_image_url')}/>
+                            <input type="text" placeholder="/images/sachets/mon-cafe.png" value={form.product_image_url} {...invalid('product_image_url')} onChange={setField('product_image_url')}/>
                         </label>
 
                         {form.product_image_url.trim() && (
@@ -449,7 +460,7 @@ const AdminProducts = () => {
                         )}
                     </div>
 
-                    <h5 className="admin-order-detail-subtitle">Caractéristiques · {TYPE_LABELS[form.product_type]}</h5>
+                    <h3 className="admin-order-detail-subtitle">Caractéristiques · {TYPE_LABELS[form.product_type]}</h3>
                     <div className="admin-products-grid">
                         {form.product_type === 'coffee/tea/infusion' && (<>
                             <label className="admin-products-field">
@@ -501,7 +512,7 @@ const AdminProducts = () => {
                         </>)}
                     </div>
 
-                    {formError && <p className="purchase-error" role="alert">{formError}</p>}
+                    {formError && <p id="product-form-error" className="purchase-error" role="alert">{formError}</p>}
 
                     <div className="admin-products-actions">
                         <button type="submit" className="admin-products-add" disabled={saving}>

@@ -53,3 +53,26 @@
     min-width: 0;               /* laisse le tableau défiler au lieu d'élargir la page */
     padding: 16px 40px 32px;
 }
+
+/* petit écran : le menu passe au-dessus du contenu, rien ne dépasse à 320px (RGAA 10.11) */
+@media (max-width: 700px) {
+    .admin-layout { flex-direction: column; }
+
+    .admin-sidebar {
+        position: static;
+        width: auto;
+        align-self: stretch;
+        border-right: none;
+        border-bottom: 1px solid #e0d6cc;
+    }
+
+    .admin-nav { flex-direction: row; flex-wrap: wrap; }
+
+    .admin-content { padding: 16px; }
+
+    .admin-content [class$="-header"] { flex-wrap: wrap; gap: 12px; }
+
+    .admin-dashboard-panels { grid-template-columns: minmax(0, 1fr); }
+
+    .admin-toolbar > * { max-width: 100%; }
+}

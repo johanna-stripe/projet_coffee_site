@@ -15,6 +15,7 @@ import {CLIENT_PATHS, productPath} from "../../routes/paths.js";
 import {useCart} from "../../context/CartContext.jsx";
 import api from "../../axios/axiosConfig.js";
 import {searchProducts} from "../../helper/search.js";
+import scrollToSection from "../../helper/scrollToSection.js";
 
 const NavBar = () => {
     const navRef = useRef(null)
@@ -63,7 +64,7 @@ const NavBar = () => {
     ]
 
     const openSubMenu = (e, category) => {
-        const li = e.currentTarget.getBoundingClientRect()
+        const li = e.currentTarget.closest("li").getBoundingClientRect()
         const nav = navRef.current.getBoundingClientRect()
         setSubMenuPos({
             top: li.bottom,
@@ -78,7 +79,7 @@ const NavBar = () => {
         setMenuOpen(false)
     }
 
-    const handleItemClick = (item) => {
+    const handleItemClick = (e, item) => {
         if (item.targetId) {
             if (pathname === CLIENT_PATHS.home) {
                 scrollToSection(item.targetId)
@@ -87,8 +88,14 @@ const NavBar = () => {
                 navigate(CLIENT_PATHS.home, {state: {scrollTo: item.targetId}})
             }
             closeMenu()
-        } else if (isMobile && item.category) {
-            setActiveCategory((prev) => (prev === item.category ? null : item.category))
+        } else if (item.category) {
+            // e.detail vaut 0 quand le « clic » vient du clavier (Entrée ou Espace)
+            if (isMobile || e.detail === 0) {
+                if (activeCategory === item.category) setActiveCategory(null)
+                else openSubMenu(e, item.category)
+            } else {
+                openSubMenu(e, item.category) // à la souris, le survol l'a déjà ouvert : on ne le referme pas
+            }
         }
     }
 
@@ -101,11 +108,6 @@ const NavBar = () => {
         setSearchQuery("")
         setSuggestionsOpen(false)
         closeMenu()
-    }
-
-    const scrollToSection = (id) => {
-        document.getElementById(id)?.scrollIntoView({behavior: "smooth", block: "start"})
-        //?. optional chaining --> si ce qui est à gauche existe, continue ; sinon, arrête-toi sans erreur
     }
 
     // Arrivée sur l'accueil depuis une autre page avec une section à atteindre (ex : « Qui sommes-nous ? »)
@@ -145,6 +147,20 @@ const NavBar = () => {
         return () => document.removeEventListener("mousedown", handleClickOutside)
     }, [])
 
+    // Échap ferme le sous-menu, même ouvert à la souris (RGAA 10.13) : on écoute toute la page
+    useEffect(() => {
+        if (!activeCategory) return
+        const handleEscape = (e) => {
+            if (e.key !== "Escape") return
+            // si le focus était dans le sous-menu, on le rend au bouton qui l'a ouvert
+            const item = document.activeElement?.closest("#main-menu li")
+            item?.querySelector(".menu-button").focus()
+            setActiveCategory(null)
+        }
+        document.addEventListener("keydown", handleEscape)
+        return () => document.removeEventListener("keydown", handleEscape)
+    }, [activeCategory])
+
     //Avant 2 lettres, on ne propose rien
     const suggestions = searchQuery.trim().length >= 2
         ? searchProducts(products, searchQuery) // tous les résultats : la liste défile au-delà de 5 lignes (CSS)
@@ -153,15 +169,21 @@ const NavBar = () => {
     return (
         <>
             {isFixed && <div style={{height: navHeight}} aria-hidden="true"/>}
-            <div ref={navRef}
+            <header ref={navRef}
                  onMouseEnter={() => setIsHovered(true)}
                  onMouseLeave={() => setIsHovered(false)}
+                 // au clavier aussi, la barre compacte se redéplie : sinon le menu serait inaccessible
+                 onFocus={() => setIsHovered(true)}
+                 onBlur={(e) => {
+                     if (!e.currentTarget.contains(e.relatedTarget)) setIsHovered(false)
+                 }}
                  className={`navBar p-top-5px p-bottom-5px ${isFixed ? "navBar--fixed" : ""} ${isCompact ? "navBar--scrolled" : ""}`}>
                 <button
                     type="button"
                     className="navBar-burger"
                     aria-label={menuOpen ? "Fermer le menu" : "Ouvrir le menu"}
                     aria-expanded={menuOpen}
+                    aria-controls="main-menu"
                     onClick={() => setMenuOpen((open) => !open)}
                 >
                     {menuOpen ? <IoClose size={28}/> : <IoMenu size={28}/>}
@@ -173,13 +195,20 @@ const NavBar = () => {
                         onClick={closeMenu}>
                         <img
                             src={logo2}
-                            alt="logoleTempsdUneTasse"
+                            alt="Le temps d'une tasse, accueil"
                             className="h-120px cursor-pointer"
                         />
                     </Link>
                 </div>
 
-                <form ref={searchRef} className="searchBar" role="search" onSubmit={handleSearch}>
+                <form ref={searchRef} className="searchBar" role="search" onSubmit={handleSearch}
+                      onKeyDown={(e) => {
+                          if (e.key === "Escape") setSuggestionsOpen(false)
+                      }}
+                      onBlur={(e) => {
+                          // le focus part ailleurs au clavier : on ferme la liste
+                          if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setSuggestionsOpen(false)
+                      }}>
                     <input
                         type="search"
                         className="searchBar-input"
@@ -191,13 +220,14 @@ const NavBar = () => {
                             setSuggestionsOpen(true)
                         }}
                         onFocus={() => setSuggestionsOpen(true)}
-                        onKeyDown={(e) => {
-                            if (e.key === "Escape") setSuggestionsOpen(false)
-                        }}
                     />
                     <button type="submit" className="searchBar-btn" aria-label="Lancer la recherche">
-                        <IoSearch size={21} className="icon"/>
+                        <IoSearch size={21} className="icon" aria-hidden="true"/>
                     </button>
+                    {/* annonce le nombre de suggestions aux lecteurs d'écran */}
+                    <p className="sr-only" role="status">
+                        {suggestionsOpen && suggestions.length > 0 ? `${suggestions.length} suggestion(s) sous le champ` : ""}
+                    </p>
                     {suggestionsOpen && suggestions.length > 0 && (
                         <ul className="searchBar-suggestions">
                             {suggestions.map((product) => (
@@ -221,17 +251,35 @@ const NavBar = () => {
                     )}
                 </form>
 
-                <div className={`menu align-self-center ${menuOpen ? "menu--open" : ""}`}>
+                <nav id="main-menu" aria-label="Menu principal"
+                     className={`menu align-self-center ${menuOpen ? "menu--open" : ""}`}>
                     <ul className="c-secondary flex gap-40px list-none font-size-15px">
                         {menuItems.map((item => (
                             <li
                                 key={item.label}
-                                className="position-relative cursor-pointer"
+                                className="position-relative"
                                 onMouseEnter={item.category && !isMobile ? (e) => openSubMenu(e, item.category) : undefined}
                                 onMouseLeave={!isMobile ? () => setActiveCategory(null) : undefined}
-                                onClick={() => handleItemClick(item)}
+                                onBlur={!isMobile ? (e) => {
+                                    if (!e.currentTarget.contains(e.relatedTarget)) setActiveCategory(null)
+                                } : undefined}
                             >
-                                {item.label}
+                                {/* une entrée qui mène quelque part est un lien ; une entrée qui déplie un sous-menu est un bouton */}
+                                {item.targetId ? (
+                                    <a href={`${CLIENT_PATHS.home}#${item.targetId}`} className="menu-button"
+                                       onClick={(e) => {
+                                           e.preventDefault() // on garde le défilement sans recharger la page
+                                           handleItemClick(e, item)
+                                       }}>
+                                        {item.label}
+                                    </a>
+                                ) : (
+                                    <button type="button" className="btn-reset menu-button"
+                                            aria-expanded={activeCategory === item.category}
+                                            onClick={(e) => handleItemClick(e, item)}>
+                                        {item.label}
+                                    </button>
+                                )}
                                 {item.category && (
                                     <SubMenu
                                         isOpen={activeCategory === item.category}
@@ -246,28 +294,27 @@ const NavBar = () => {
                             </li>
                         )))}
                     </ul>
-                </div>
+                </nav>
 
                 <div className="navBar-actions flex flex-direction-column align-content-center">
                     <p className="font-size-135em c-tertiary">
                         {isAuthenticated ? `Bienvenue ${user.first_name}` : ""}</p>
                     <div className="icons flex gap-30px align-self-center">
-                        <FaRegUser
-                            size={20}
-                            className={"icon cursor-pointer"}
-                            alt={"user-icon"}
-                            onClick={() => {
-                                isAuthenticated ? openAccount() : openAuthModal()
-                            }}
-                        />
-                        <span className="navBar-basket cursor-pointer" onClick={openCart}>
-                        <PiBasket
-                            size={24}
-                            className={"icon cursor-pointer"}
-                            alt={"basket-icon"}
-                        />{itemCount > 0 && <span className="navBar-basket__badge">{itemCount}</span>}
-                        {/* si la condition est vraie, affiche le <span> ; sinon, n'affiche rien */}
-                        </span>
+                        {/* de vrais <button> : utilisables au clavier et annoncés par les lecteurs d'écran */}
+                        <button type="button" className="btn-reset flex"
+                                aria-label={isAuthenticated ? "Mon compte" : "Se connecter"}
+                                onClick={() => {
+                                    isAuthenticated ? openAccount() : openAuthModal()
+                                }}>
+                            <FaRegUser size={20} className="icon" aria-hidden="true"/>
+                        </button>
+                        <button type="button" className="btn-reset navBar-basket flex"
+                                aria-label={`Panier${itemCount > 0 ? `, ${itemCount} article${itemCount > 1 ? "s" : ""}` : ""}`}
+                                onClick={openCart}>
+                            <PiBasket size={24} className="icon" aria-hidden="true"/>
+                            {/* si la condition est vraie, affiche le <span> ; sinon, n'affiche rien */}
+                            {itemCount > 0 && <span className="navBar-basket__badge">{itemCount}</span>}
+                        </button>
                     </div>
                     <AuthModal
                         //Au clic de userIcon on a passé openAuthModal()
@@ -283,7 +330,7 @@ const NavBar = () => {
                         onLogout={logout}
                     />
                 </div>
-            </div>
+            </header>
         </>
     )
 }

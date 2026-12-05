@@ -22,11 +22,11 @@ import bioSelection from '../assets/icons/selection/bio.svg';
 import italianSelection from '../assets/icons/selection/coffee.svg';
 import specialtySelection from '../assets/icons/selection/specialty.svg';
 import {CLIENT_PATHS, subCategoryPath} from "../routes/paths.js";
+import scrollToSection from "../helper/scrollToSection.js";
 
 const slides = [
     {
         img: coffeeBeanSlider,
-        alt: "L'art du café en grains",
         eyebrow: "Torréfaction artisanale",
         title: "L'art du café en grains",
         text: "Sélectionnés à la source, torréfiés dans notre atelier.",
@@ -35,7 +35,6 @@ const slides = [
     },
     {
         img: coffeeSliderMorning,
-        alt: "Café moulu pour le rituel du matin",
         eyebrow: "Torréfaction artisanale",
         title: "Moulu pour votre cafetière",
         text: "Filtre, piston, italienne ou expresso : une mouture adaptée à chacune.",
@@ -44,7 +43,6 @@ const slides = [
     },
     {
         img: teaSlider,
-        alt: "Thé d'exception",
         eyebrow: "Thés du monde entier",
         title: "Thé d'exception",
         text: "Des feuilles soigneusement choisies pour chaque moment",
@@ -61,21 +59,18 @@ S'il était à l'intérieur du composant, il serait recréé (nouvel objet en m�
 const selections = [
     {
         img: specialtySelection,
-        alt: "cafés_de_spécialité",
         title: "Cafés de spécialité",
         path: subCategoryPath(CLIENT_PATHS.cafeGrain, "café en grain grand cru"),
         description: "Une gamme de cafés d'exception issus de petites productions aux profils gustatifs remarquables."
     },
     {
         img: bioSelection,
-        alt: "cafés_bio",
         title: "Cafés bio",
         path: subCategoryPath(CLIENT_PATHS.cafeGrain, "café en grain biologique"),
         description: "Notre sélection de café en grain bio est certifiée biologique par le label Ecocert afin de vous garantir une agriculture respectueuse de l'environnement."
     },
     {
         img: italianSelection,
-        alt: "cafés_italiens",
         title: "Cafés italiens",
         path: subCategoryPath(CLIENT_PATHS.cafeGrain, "café en grain italien"),
         description: "Les meilleurs cafés en grain italiens pour transformer votre rituel quotidien en un moment d'exception."
@@ -89,12 +84,14 @@ const Accueil = () => {
     // Arrivée depuis une autre page (ex : lien Contact du footer) : on défile jusqu'à la section demandée
     useEffect(() => {
         if (state?.scrollTo) {
-            document.getElementById(state.scrollTo)?.scrollIntoView({behavior: "smooth", block: "start"});
+            scrollToSection(state.scrollTo);
         }
     }, [state]);
 
     return (
-        <>
+        <main>
+            {/* un seul h1 par page ; les titres du carrousel changent, ils ne peuvent pas jouer ce rôle */}
+            <h1 className="sr-only">Le temps d'une tasse, brûlerie artisanale en Provence</h1>
             <Slider slides={slides}/>
             {/* premier 'slides=' : nom de la prop, c'est moi qui choisi */}
             {/* deuxième {slides} est la variable qu'on a définit en haut, dont on passe la valeur */}
@@ -102,7 +99,7 @@ const Accueil = () => {
             <SelectionClient/>
             <History/>
             <Contact/>
-        </>
+        </main>
     );
 };
 //<>...</> : un Fragment. On l'utilise car return ne peut renvoyer qu'un seul élément racine ;
