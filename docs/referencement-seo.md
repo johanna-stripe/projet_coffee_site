@@ -19,6 +19,8 @@ J'ai donc donné à **chaque page ses propres balises**, et j'ai ajouté les fic
 | `sitemap.xml` | `frontend/public/sitemap.xml` | Liste des 155 pages (11 fixes + 144 produits) |
 | Générateur du sitemap | `frontend/scripts/generate-sitemap.mjs` | Lit les produits dans l'API et réécrit le sitemap |
 | Bibliothèque | `react-helmet-async` (`main.jsx`) | Permet à chaque page de modifier le `<head>` |
+| Vérification Google | `frontend/public/google9128f63d6af836a2.html` | Prouve à Google que le site est à moi (à ne pas supprimer) |
+| Pages légales | `MentionsLegales.jsx`, `Cgv.jsx`, `PrivacyPolicy.jsx` | Hébergeurs cités, informations fictives et mention « site fictif » |
 
 ## Les balises, une par une
 
@@ -43,23 +45,41 @@ npm run sitemap
 
 Puis commiter `public/sitemap.xml` et redéployer.
 
-## À faire à la main (je ne peux pas le faire à ta place)
+## Google Search Console
 
-1. Aller sur https://search.google.com/search-console et ajouter le site (propriété « Préfixe d'URL »).
-2. Valider la propriété (balise meta ou fichier HTML fourni par Google, à placer dans `frontend/public/`).
-3. Menu « Sitemaps » : envoyer `sitemap.xml`.
-4. Menu « Inspection de l'URL » : demander l'indexation de la page d'accueil.
-5. Après le déploiement, vérifier que ces adresses s'affichent :
-   - `/robots.txt`
-   - `/sitemap.xml`
-6. Tester un aperçu de partage avec un outil comme https://www.opengraph.xyz.
-7. Mesurer avec Lighthouse (outils de Chrome, onglet Lighthouse) : performance, accessibilité, SEO.
+Fait :
+1. Propriété ajoutée (« Préfixe d'URL ») et validée avec le fichier HTML de vérification.
+2. Sitemap `sitemap.xml` envoyé : « Sitemap submitted successfully ».
+3. Demande d'indexation de l'accueil : refusée le jour même (quota quotidien dépassé). Elle n'est pas nécessaire, le sitemap suffit.
+
+À faire :
+1. Dans une semaine : menu « Sitemaps » (statut « Réussite ») et menu « Pages » (pages indexées et exclues).
+2. Rechercher `site:le-temps-d-une-tasse.vercel.app` dans Google pour voir ce qui est indexé.
+3. Tester un aperçu de partage avec https://www.opengraph.xyz.
+4. Mesurer avec Lighthouse (outils de Chrome, onglet Lighthouse) : performance, accessibilité, bonnes pratiques, SEO. Garder une capture d'écran.
+
+## Pages légales : informations fictives
+
+Les pages légales étaient publiques avec des `[...]` à compléter. Le site est un projet de formation : j'ai mis des informations **inventées mais réalistes**, avec une mention visible « Site fictif réalisé dans le cadre d'une formation » en haut de chaque page.
+
+- Société : Le Temps d'une tasse SAS, 12 rue des Torréfacteurs, 13100 Aix-en-Provence (adresse inventée).
+- SIRET, RCS et TVA : numéros en `000…`, pour ne pas reprendre ceux d'une vraie entreprise.
+- Livraison dans les CGV : mêmes règles que le code (`helper/shipping.js`) : 4,90 € offerts dès 35 €, express 8,90 €, Colissimo et Chronopost.
+- Paiement : indiqué comme simulé, aucune donnée bancaire conservée.
+- Hébergeurs cités : Vercel, Render, TiDB Cloud (PingCAP) et MongoDB Atlas, avec une section sur les transferts hors Union européenne.
+
+À vérifier : les régions choisies chez chaque hébergeur (TiDB prévu à Francfort, Render et Atlas non notés).
+
+## Audit des bases du SEO
+
+Le détail est dans `audit-seo.md` : contrôles, problèmes trouvés, limites et suite à donner.
 
 ## Limites à connaître
 
 - Google exécute le JavaScript, mais plus lentement. Les robots des réseaux sociaux ne le font pas : pour eux, c'est `index.html` qui compte. Un partage de fiche produit affichera donc l'aperçu général du site, pas celui du produit. La vraie solution est le rendu côté serveur (Next.js), hors du périmètre du projet.
 - Le référencement demande du temps : comptez plusieurs semaines avant de voir des résultats.
-- Les mentions légales et la politique de confidentialité contiennent encore des passages `[...]` à compléter. Ils sont publics et indexés.
+- Les informations des pages légales sont fictives : la mention « Site fictif » les signale.
+- Même avec un sitemap, Google choisit lui-même ce qu'il indexe : toutes les pages ne seront pas forcément retenues.
 
 ## Pour la soutenance (DWWM)
 
