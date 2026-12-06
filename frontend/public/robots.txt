@@ -1,0 +1,7 @@
+# Les moteurs de recherche peuvent explorer tout le site, sauf les pages privées
+User-agent: *
+Disallow: /admin
+Disallow: /commande
+Disallow: /recherche
+
+Sitemap: https://le-temps-d-une-tasse.vercel.app/sitemap.xml
