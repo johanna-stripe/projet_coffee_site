@@ -68,7 +68,7 @@
             "menu   menu   menu";
         padding: 8px 16px;
         column-gap: 12px;
-        row-gap: 8px;
+        row-gap: 2px;
     }
 
     /* défilement seulement menu ouvert : sinon la barre coupe la liste des suggestions */
@@ -85,9 +85,12 @@
         grid-area: logo;
         justify-self: center;
     }
-    .navBar .logo img { height: 80px; }
+    .navBar .logo img { height: 86px; }
 
     .navBar .navBar-actions > p { display: none; } /* message de bienvenue : pas la place */
+    .navBar-user__initials { display: flex; } /* à la place : les initiales près du picto */
+    /* le chiffre du panier remonte pour s'aligner avec le carré des initiales (le picto du panier est 4 px plus grand) */
+    .navBar-basket__badge { top: -4px; }
     .navBar .navBar-actions { margin: 0; }
     .navBar .icons { gap: 18px; }
 
@@ -174,10 +177,12 @@
 
     /* ---------- Footer ---------- */
     /* Boutique et Informations côte à côte ; la marque prend toute la ligne au-dessus */
-    footer.site-footer { padding: 20px; }
+    footer.site-footer { padding: 8px 36px 20px; } /* moins de blanc en haut */
     .site-footer .footer-top { flex-direction: row; flex-wrap: wrap; gap: 16px 20px; padding-right: 0; }
-    .site-footer .footer-brand { flex: 1 1 100%; max-width: none; } /* logo et texte centrés (voir style.css) */
-    .site-footer .footer-logo { width: 220px; }
+    /* logo et texte collés à gauche */
+    .site-footer .footer-brand { flex: 1 1 100%; max-width: none; align-items: flex-start; text-align: left; }
+    /* l'image du logo a des marges transparentes : on la décale pour que le dessin s'aligne sur le texte */
+    .site-footer .footer-logo { width: 220px; margin-left: -25px; }
     .site-footer .footer-nav { flex: 1 1 120px; }
     .site-footer .footer-title { margin: 0 0 10px; }
     .site-footer .footer-divider { margin: 20px 0 12px; }
@@ -247,7 +252,7 @@
     /* !important : sans lui, les classes des composants (plus prioritaires) gagnent */
     input:not([type="checkbox"], [type="radio"]), select, textarea { font-size: 16px !important; }
 
-    .navBar .logo img { height: 72px; }
+    .navBar .logo img { height: 80px; }
 
     .slider { height: max(380px, 31.7em); }
     .slider-text .slider-title { font-size: 2em; }

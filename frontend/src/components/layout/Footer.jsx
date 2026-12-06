@@ -56,7 +56,7 @@ const Footer = () => {
                         <li><Link to={CLIENT_PATHS.mentionsLegales} className="c-secondary text-decoration-none">Mentions légales</Link></li>
                         <li><Link to={CLIENT_PATHS.privacy} className="c-secondary text-decoration-none">Confidentialité</Link></li>
                         <li><Link to={CLIENT_PATHS.cgv} className="c-secondary text-decoration-none">CGV</Link></li>
-                        <li><Link to={CLIENT_PATHS.accessibility} className="c-secondary text-decoration-none">Accessibilité : non conforme</Link></li>
+                        <li><Link to={CLIENT_PATHS.accessibility} className="c-secondary text-decoration-none">Accessibilité</Link></li>
                     </ul>
                 </nav>
 

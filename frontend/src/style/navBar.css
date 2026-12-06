@@ -262,3 +262,26 @@
     background-color: var(--color-quaternary);
     border-radius: 50%;
 }
+
+/* Initiales du client connecté : visibles sur mobile seulement (voir responsive.css), en haut à droite du picto */
+.navBar-user {
+    position: relative;
+}
+
+.navBar-user__initials {
+    display: none;
+    position: absolute;
+    top: -6px;
+    right: -14px;
+    width: 16px;   /* largeur = hauteur : un vrai carré, même avec 2 lettres */
+    height: 16px;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    font-size: 8px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--color-primary);
+    background-color: var(--color-quaternary); /* même vert que le nombre d'articles du panier */
+    border-radius: 2px;
+}

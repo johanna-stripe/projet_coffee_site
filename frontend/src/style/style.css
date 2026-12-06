@@ -70,17 +70,19 @@ h6 {font-size: 0.5em}
     min-height: 250px;
 }
 
+footer.site-footer { padding-top: 12px; } /* le logo a déjà des marges transparentes : on réduit le blanc en haut */
 /* pied de page : la marque (logo puis texte, centrés) et les deux listes de liens forment un groupe centré */
 .site-footer .footer-top { align-items: center; justify-content: center; gap: 120px; padding-right: 0; }
 .site-footer .footer-brand {
     flex-direction: column;
     align-items: center;
-    gap: 0;
+    gap: 12px; /* espace entre le logo et le texte */
+    padding-bottom: 12px; /* et sous le texte */
     max-width: 300px;
     text-align: center;
 }
 .site-footer .footer-logo { width: 200px; height: auto; } /* le logo est en 16/9 : on fixe la largeur, pas la hauteur */
-.site-footer .footer-text { width: auto; max-width: 30ch; margin: 0; text-align: left; } /* 30ch : environ 4 lignes ; ch = largeur d'un caractère */
+.site-footer .footer-text { width: auto; max-width: min(40ch, 100%); margin: 0; text-align: justify; } /* 40ch : environ 3 lignes ; ch = largeur d'un caractère ; justify : bords droit et gauche alignés */
 
 /* titres des colonnes du pied de page : mêmes proportions qu'un paragraphe */
 .footer-title {

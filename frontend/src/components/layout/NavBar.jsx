@@ -55,12 +55,18 @@ const NavBar = () => {
         return () => window.removeEventListener("scroll", handleScroll)
     }, [])
 
+    // Initiales du client connecté (ex : « Marie Dupont » → « MD »), affichées sur mobile à la place de « Bienvenue … »
+    const initials = isAuthenticated
+        ? `${user.first_name?.[0] ?? ""}${user.last_name?.[0] ?? ""}`.toUpperCase()
+        : ""
+
     const menuItems = [
         {label: "Café", category: "café"},
         {label: "Thé & Infusion", category: "thé & infusions"},
         {label: "Machines", category: "machines"},
         {label: "Accessoires", category: "accessoires"},
         {label: "Qui sommes-nous ?", targetId: "brulerie"},
+        {label: "Contact", targetId: "contact"},
     ]
 
     const openSubMenu = (e, category) => {
@@ -82,7 +88,9 @@ const NavBar = () => {
     const handleItemClick = (e, item) => {
         if (item.targetId) {
             if (pathname === CLIENT_PATHS.home) {
-                scrollToSection(item.targetId)
+                // setTimeout : on laisse d'abord le menu se refermer. Sinon la barre rétrécit pendant le
+                // défilement, le contenu remonte et on n'arrive plus au bon endroit (mesure faussée)
+                setTimeout(() => scrollToSection(item.targetId), 0)
             } else {
                 // la section est sur l'accueil : on y va d'abord, le défilement se fait à l'arrivée (voir le useEffect plus bas)
                 navigate(CLIENT_PATHS.home, {state: {scrollTo: item.targetId}})
@@ -301,12 +309,14 @@ const NavBar = () => {
                         {isAuthenticated ? `Bienvenue ${user.first_name}` : ""}</p>
                     <div className="icons flex gap-30px align-self-center">
                         {/* de vrais <button> : utilisables au clavier et annoncés par les lecteurs d'écran */}
-                        <button type="button" className="btn-reset flex"
-                                aria-label={isAuthenticated ? "Mon compte" : "Se connecter"}
+                        <button type="button" className="btn-reset navBar-user flex"
+                                aria-label={isAuthenticated ? `Mon compte, ${user.first_name ?? ""} ${user.last_name ?? ""}`.trim() : "Se connecter"}
                                 onClick={() => {
                                     isAuthenticated ? openAccount() : openAuthModal()
                                 }}>
                             <FaRegUser size={20} className="icon" aria-hidden="true"/>
+                            {/* aria-hidden : le nom complet est déjà dans le aria-label du bouton */}
+                            {initials && <span className="navBar-user__initials" aria-hidden="true">{initials}</span>}
                         </button>
                         <button type="button" className="btn-reset navBar-basket flex"
                                 aria-label={`Panier${itemCount > 0 ? `, ${itemCount} article${itemCount > 1 ? "s" : ""}` : ""}`}
