@@ -29,7 +29,8 @@ const SECTIONS = [
     {
         title: '4. Destinataires',
         items: [
-            'L\'équipe qui administre le site et l\'hébergeur [nom de l\'hébergeur].',
+            'L\'équipe qui administre le site.',
+            'Nos hébergeurs, qui stockent les données pour notre compte (sous-traitants) : Vercel (pages du site), Render (serveur de l\'application), TiDB Cloud de PingCAP (comptes et commandes) et MongoDB Atlas (avis clients).',
             'Vos données ne sont pas vendues.',
         ],
     },
@@ -41,7 +42,14 @@ const SECTIONS = [
         ],
     },
     {
-        title: '6. Vos droits',
+        title: '6. Transferts hors de l\'Union européenne',
+        items: [
+            'Certains de nos hébergeurs sont des sociétés américaines. Les transferts de données sont alors encadrés par les clauses contractuelles types de la Commission européenne ou par le cadre de protection des données UE-États-Unis.',
+            'Les échanges entre votre navigateur, le site et les bases de données sont chiffrés (HTTPS et TLS).',
+        ],
+    },
+    {
+        title: '7. Vos droits',
         items: [
             'Accès, rectification, effacement, limitation, opposition, portabilité et retrait du consentement : écrivez à bonjour@letempsdunetasse.fr.',
             'Depuis votre espace client, rubrique Sécurité, vous pouvez télécharger vos données ou supprimer votre compte.',

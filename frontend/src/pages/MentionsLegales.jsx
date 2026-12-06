@@ -33,10 +33,13 @@ const MentionsLegales = () => {
 
                 <section>
                     <h2>3. Hébergement</h2>
-                    <p>
-                        Le site est hébergé par [nom de l'hébergeur], [adresse de l'hébergeur],
-                        [téléphone ou site de l'hébergeur].
-                    </p>
+                    <p>Le site est hébergé par plusieurs prestataires, selon leur rôle :</p>
+                    <ul>
+                        <li>Pages du site : Vercel Inc. (<a href="https://vercel.com" target="_blank" rel="noopener noreferrer">vercel.com</a>).</li>
+                        <li>Serveur de l'application (API) : Render Services, Inc. (<a href="https://render.com" target="_blank" rel="noopener noreferrer">render.com</a>).</li>
+                        <li>Base de données de la boutique : TiDB Cloud, de la société PingCAP (<a href="https://www.pingcap.com" target="_blank" rel="noopener noreferrer">pingcap.com</a>).</li>
+                        <li>Base de données des avis clients : MongoDB Atlas, de la société MongoDB, Inc. (<a href="https://www.mongodb.com" target="_blank" rel="noopener noreferrer">mongodb.com</a>).</li>
+                    </ul>
                 </section>
 
                 <section>
