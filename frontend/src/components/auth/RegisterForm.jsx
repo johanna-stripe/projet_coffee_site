@@ -76,7 +76,8 @@ const RegisterForm = ({onClose, switchToLogin}) => {
             */}
 
             <p className="m-0 font-size-085em">Les champs marqués * sont obligatoires.</p>
-            <div className="flex gap-20px">
+            {/* register-names : sur mobile, Nom passe sous Prénom (voir responsive.css) */}
+            <div className="register-names flex gap-20px">
                 <div className="flex flex-direction-column gap-5px flex-1">
                     <label htmlFor="register-first-name" className="letter-spacing-1px c-tertiary uppercase font-size-085em">
                         Prénom*

@@ -96,7 +96,7 @@ const UserSecurity = () => {
                 </div>
             </div>
 
-            <div className="info-grid flex flex-direction-column b-white p-10px w-50">
+            <div className="info-grid security-card flex flex-direction-column b-white p-10px w-50">
                 <h4 className="font-size-125em font-light m-bottom-30px">Changer le mot de passe</h4>
                 <form
                     onSubmit={handleSubmit}

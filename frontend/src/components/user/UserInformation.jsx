@@ -165,7 +165,7 @@ const UserInformation = () => {
                     onSubmit={handleSubmit}
                     noValidate
                 >
-                    <div className="flex m-bottom-20px">
+                    <div className="info-row flex m-bottom-20px">
                         <div className="info-field w-45 flex-1 flex flex-direction-column">
                             <Label htmlFor={isEditing ? "info-first-name" : undefined} className="c-tertiary">PRÉNOM</Label>
                             {isEditing ? (
@@ -200,7 +200,7 @@ const UserInformation = () => {
                         </div>
                     </div>
 
-                    <div className="flex m-bottom-20px">
+                    <div className="info-row flex m-bottom-20px">
                         <div className="info-field w-45 flex-1 flex flex-direction-column">
                             <Label htmlFor={isEditing ? "info-email" : undefined} className="c-tertiary">ADRESSE E-MAIL</Label>
                             {isEditing ? (
