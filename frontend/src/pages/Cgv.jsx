@@ -1,7 +1,7 @@
 import React from 'react';
 import '../style/legalPage.css';
 
-// Les passages entre crochets [ ... ] sont à compléter avec les vraies informations de l'entreprise
+// Site fictif réalisé dans le cadre d'une formation : les informations de la société sont inventées
 const Cgv = () => {
     return (
         <main className="legal-page">
@@ -9,13 +9,17 @@ const Cgv = () => {
                 <span className="legal-eyebrow">Informations légales</span>
                 <h1 className="legal-title">Conditions générales de vente</h1>
                 <div className="legal-divider"></div>
+                <p className="legal-notice">
+                    <strong>Site fictif</strong> réalisé dans le cadre d'une formation. Les informations
+                    de cette page (société, adresse, numéros) sont inventées.
+                </p>
 
                 <section>
                     <h2>1. Objet et champ d'application</h2>
                     <p>
                         Les présentes conditions générales de vente (CGV) régissent les ventes de cafés, thés,
                         infusions, machines et accessoires réalisées sur le site « Le temps d'une tasse »,
-                        édité par [raison sociale] (voir les mentions légales), auprès de clients consommateurs.
+                        édité par Le Temps d'une tasse SAS (voir les mentions légales), auprès de clients consommateurs.
                         Toute commande implique l'acceptation sans réserve des présentes CGV.
                     </p>
                 </section>
@@ -56,7 +60,7 @@ const Cgv = () => {
                     <p>
                         Le paiement s'effectue en ligne par carte bancaire (Visa, Mastercard, American
                         Express) ou par PayPal. Le montant est débité au moment de la validation de la
-                        commande. Les transactions sont sécurisées par [prestataire de paiement] ; nous ne
+                        commande. Sur ce site fictif, le paiement est simulé : aucune somme n'est débitée et nous ne
                         conservons aucune donnée bancaire.
                     </p>
                 </section>
@@ -64,11 +68,12 @@ const Cgv = () => {
                 <section>
                     <h2>6. Livraison</h2>
                     <p>
-                        Nos produits sont expédiés en France métropolitaine [et dans les pays suivants : ...].
+                        Nos produits sont expédiés en France métropolitaine.
                         Les cafés sont torréfiés en petits lots et quittent notre atelier dans les 48 heures
-                        suivant la torréfaction. Les délais de livraison indicatifs sont de [x] à [y] jours
-                        ouvrés après l'expédition, par [transporteur]. Les frais de livraison sont
-                        [barème : montant, gratuité à partir de ... €].
+                        suivant la torréfaction. Les délais de livraison indicatifs sont de 2 à 4 jours
+                        ouvrés après l'expédition par Colissimo (1 à 2 jours ouvrés par Chronopost en livraison
+                        express). Les frais de livraison standard sont de 4,90 €, offerts à partir de 35 € d'achats.
+                        La livraison express est facturée 8,90 €.
                     </p>
                     <p>
                         En cas de retard ou de colis endommagé, le client est invité à nous contacter dans les
@@ -83,7 +88,7 @@ const Cgv = () => {
                         Conformément à l'article L221-18 du Code de la consommation, le client dispose de
                         14 jours à compter de la réception de sa commande pour exercer son droit de
                         rétractation, sans avoir à justifier de motif. Les produits doivent être retournés
-                        dans leur emballage d'origine, en parfait état, à [adresse de retour]. Les frais de
+                        dans leur emballage d'origine, en parfait état, à Le Temps d'une tasse, 12 rue des Torréfacteurs, 13100 Aix-en-Provence. Les frais de
                         retour sont à la charge du client.
                     </p>
                     <p>
@@ -137,12 +142,13 @@ const Cgv = () => {
                         invité à nous contacter en premier lieu pour rechercher une solution amiable.
                         Conformément aux articles L611-1 et suivants du Code de la consommation, il peut
                         ensuite recourir gratuitement au médiateur de la consommation suivant :
-                        [nom et coordonnées du médiateur]. À défaut d'accord amiable, les tribunaux français
+                        Médiation de la consommation de Provence (organisme fictif), 10 rue de la Médiation,
+                        13100 Aix-en-Provence. À défaut d'accord amiable, les tribunaux français
                         sont compétents.
                     </p>
                 </section>
 
-                <p className="legal-update">Dernière mise à jour : [date].</p>
+                <p className="legal-update">Dernière mise à jour : 6 décembre 2026.</p>
             </div>
         </main>
     );

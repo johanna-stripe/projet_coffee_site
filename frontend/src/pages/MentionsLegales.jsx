@@ -1,7 +1,7 @@
 import React from 'react';
 import '../style/legalPage.css';
 
-// Les passages entre crochets [ ... ] sont à compléter avec les vraies informations de l'entreprise
+// Site fictif réalisé dans le cadre d'une formation : toutes les informations de l'éditeur sont inventées
 const MentionsLegales = () => {
     return (
         <main className="legal-page">
@@ -9,17 +9,22 @@ const MentionsLegales = () => {
                 <span className="legal-eyebrow">Informations légales</span>
                 <h1 className="legal-title">Mentions légales</h1>
                 <div className="legal-divider"></div>
+                <p className="legal-notice">
+                    <strong>Site fictif</strong> réalisé dans le cadre d'une formation. Les informations
+                    de cette page (société, adresse, numéros) sont inventées.
+                </p>
 
                 <section>
                     <h2>1. Éditeur du site</h2>
                     <p>
-                        Le site « Le temps d'une tasse » est édité par [forme juridique et raison sociale],
-                        au capital de [montant] €, immatriculée au RCS de [ville] sous le numéro [SIRET].
+                        Le site « Le temps d'une tasse » est édité par Le Temps d'une tasse SAS,
+                        société par actions simplifiée au capital de 10 000 €, immatriculée au RCS d'Aix-en-Provence
+                        sous le numéro 000 000 000 (SIRET 000 000 000 00000).
                     </p>
                     <p>
-                        Siège social : [adresse complète], Provence, France.<br/>
-                        Numéro de TVA intracommunautaire : [numéro].<br/>
-                        Directeur de la publication : [nom et prénom].
+                        Siège social : 12 rue des Torréfacteurs, 13100 Aix-en-Provence, France.<br/>
+                        Numéro de TVA intracommunautaire : FR00 000000000.<br/>
+                        Directrice de la publication : Marie Dupont.
                     </p>
                 </section>
 
