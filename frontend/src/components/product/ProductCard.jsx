@@ -1,6 +1,7 @@
 import React from 'react';
 import {Link} from "react-router-dom";
 import {productPath} from "../../routes/paths.js";
+import {PiBasket} from "react-icons/pi";
 
 // headingLevel : le niveau de titre dépend de la page (h2 sous un h1, h3 sous un h2)
 const ProductCard = ({product, headingLevel: Heading = "h2"}) => {
@@ -19,7 +20,10 @@ const ProductCard = ({product, headingLevel: Heading = "h2"}) => {
                 <div className="product-card__actions">
                     {/* la quantité et l'ajout au panier se font sur la fiche produit (ProductDetail) */}
                     <Link to={productPath(product.product_id)} className="product-card__button">
-                        Ajouter au panier<span className="sr-only"> : {product.product_name}</span>
+                        <span className="product-card__button-label">Ajouter au panier</span>
+                        {/* sur mobile le libellé est masqué : l'icône le remplace, décorative pour les lecteurs d'écran */}
+                        <PiBasket className="product-card__button-icon" aria-hidden="true"/>
+                        <span className="sr-only"> : {product.product_name}</span>
                     </Link>
                 </div>
             </div>

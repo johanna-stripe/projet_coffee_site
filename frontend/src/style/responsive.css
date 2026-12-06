@@ -141,7 +141,8 @@
 
     /* ---------- Histoire : image au-dessus du texte ---------- */
     #brulerie { flex-direction: column; min-height: 0; }
-    #brulerie > div:first-child { flex: none; margin: 0; height: 320px; justify-content: center; }
+    /* width: 100% : l'image occupe toute la largeur de l'écran */
+    #brulerie > div:first-child { flex: none; width: 100%; margin: 0; height: 320px; justify-content: center; }
     #brulerie > div:first-child img { width: 100%; }
     #brulerie > div:last-child {
         margin: 0;
@@ -149,7 +150,11 @@
         align-self: stretch;
     }
     #brulerie h2 { font-size: 2.4em; }
-    .foundedIn { bottom: 16px; right: 16px; }
+    /* « Fondée en 1998 » : coin bas gauche de l'image, plus compact */
+    .history-image .foundedIn { bottom: 16px; left: 16px; right: auto; padding: 12px; }
+    .foundedIn .font-size-2em { font-size: 1.5em; }
+    /* chiffres clés centrés sur la page */
+    #brulerie .history-stats { justify-content: center; gap: 20px 32px; text-align: center; }
 
     /* ---------- Bandeau de réassurance ---------- */
     .trustBadges {
@@ -160,6 +165,9 @@
     }
     .trustBadges > div { width: 100%; max-width: 340px; }
     .trustBadges > .b-right-1px { display: none; }
+    /* dans un conteneur flex les marges s'additionnent : on resserre titre et sous-titre */
+    .trust-badge__title { margin-bottom: 0; }
+    .trust-badge__text { margin-top: 4px; }
 
     /* ---------- Footer ---------- */
     .site-footer .footer-top { flex-direction: column; gap: 32px; padding-right: 0; }
@@ -200,6 +208,8 @@
     .auth-modal .auth-header { padding-left: 20px; padding-right: 20px; }
     .auth-modal .auth-header h2 { font-size: 2em; }
     .auth-modal .auth-body { padding: 24px 20px; }
+    /* inscription : Prénom et Nom l'un sous l'autre */
+    .auth-modal .register-names { flex-direction: column; }
 
     .auth-modal.account-modal { width: 94vw; max-width: none; height: 92vh; overflow: hidden; }
     .account-modal .side-menu { flex-direction: column; }
@@ -252,6 +262,49 @@
     /* 1 produit par ligne */
     .product-grid { grid-template-columns: minmax(0, 1fr); }
     .product-card__media { aspect-ratio: 1 / 1; }
+
+    /* ---------- Mon compte ---------- */
+    /* Mes informations : un champ par ligne, à la largeur du contenu */
+    .account-modal .info-row { flex-direction: column; gap: 20px; }
+    .account-modal .info-field .w-50 { width: 100%; }
+    /* Sécurité : la carte « Changer le mot de passe » prend toute la largeur */
+    .account-modal .security-card { width: 100%; box-sizing: border-box; }
+    .account-modal .security-card .w-70 { width: 100%; }
+
+    /* badge de catégorie : toujours sur une seule ligne, quitte à être plus large */
+    .product-card__badge {
+        white-space: nowrap;
+        margin-right: 0;
+        font-size: 0.85em;
+        letter-spacing: 1px;
+    }
+
+    /* « Ajouter au panier » : simple pastille ronde dans le coin bas droit de l'image */
+    .product-card__actions {
+        left: auto;
+        right: 10px;
+        bottom: 10px;
+        width: 44px;   /* 44 px minimum pour une cible tactile */
+        height: 44px;
+        border-radius: 50%;
+    }
+    .product-card__button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        padding: 0;
+    }
+    /* libellé masqué visuellement mais lu par les lecteurs d'écran */
+    .product-card__button-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+    .product-card__button-icon { display: block; font-size: 1.5em; }
 
     .product-footer { padding: 40px 20px; }
     .product-footer__number { font-size: 2.4em; }

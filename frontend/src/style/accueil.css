@@ -200,7 +200,7 @@
 
 
 /*******************History*****************/
-.history { min-height: 740px; } /* min : le texte agrandi n'est pas coupé (RGAA 10.4) */
+.history { scroll-margin-top: 84px; /* la barre de navigation fixe ne doit pas cacher le haut de la section */ min-height: 740px; } /* min : le texte agrandi n'est pas coupé (RGAA 10.4) */
 .history-image { height: 600px; align-self: center; margin-left: 50px; }
 .history-text { margin-right: 220px; }
 .history-stats { flex-wrap: wrap; gap: 20px 60px; } /* passe à la ligne sur petit écran (RGAA 10.11) */

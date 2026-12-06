@@ -210,6 +210,9 @@
     transform: translateY(0);
 }
 
+/* l'icône n'apparaît que sur mobile (voir responsive.css) */
+.product-card__button-icon { display: none; }
+
 .product-card__button {
     display: block;
     padding: 20px 10px;
