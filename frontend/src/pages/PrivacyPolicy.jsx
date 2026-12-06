@@ -1,11 +1,11 @@
 import '../style/legalPage.css';
 
-// Site réalisé dans le cadre d'une formation : les passages entre crochets [ ... ] sont à compléter
+// Site fictif réalisé dans le cadre d'une formation : les informations de la société sont inventées
 const SECTIONS = [
     {
         title: '1. Responsable du traitement',
         items: [
-            '[Raison sociale], [adresse complète].',
+            'Le Temps d\'une tasse SAS, 12 rue des Torréfacteurs, 13100 Aix-en-Provence.',
             'Contact pour vos données : bonjour@letempsdunetasse.fr.',
         ],
     },
@@ -65,6 +65,10 @@ const PrivacyPolicy = () => (
             <span className="legal-eyebrow">Vos données</span>
             <h1 className="legal-title">Politique de confidentialité</h1>
             <div className="legal-divider"></div>
+            <p className="legal-notice">
+                <strong>Site fictif</strong> réalisé dans le cadre d'une formation. Les informations
+                de cette page (société, adresse, numéros) sont inventées.
+            </p>
 
             {SECTIONS.map(({title, items}) => (
                 <section key={title}>

@@ -70,3 +70,11 @@
     font-size: 12px;
     opacity: 0.8;
 }
+
+/* mention « site fictif » : visible en haut des pages légales */
+.legal-notice {
+    margin: 24px 0 0;
+    padding: 12px 16px;
+    border-left: 3px solid var(--color-quaternary);
+    background: rgba(0, 0, 0, 0.04);
+}

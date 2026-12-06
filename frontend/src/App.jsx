@@ -29,6 +29,7 @@ import AdminCategories from "./components/admin/AdminCategories.jsx";
 import AdminBrands from "./components/admin/AdminBrands.jsx";
 import PageTitle from "./components/layout/PageTitle.jsx";
 import Accessibility from "./pages/Accessibility.jsx";
+import NotFound from "./pages/NotFound.jsx";
 
 
 export default function App() {
@@ -74,6 +75,8 @@ export default function App() {
                         <Route path={CLIENT_PATHS.checkout} element={<CheckoutPage/>}/>
                         <Route path={CLIENT_PATHS.orderConfirmation} element={<OrderConfirmationPage/>}/>
                         <Route path={CLIENT_PATHS.accessibility} element={<Accessibility/>}/>
+                        {/* dernière route : toute adresse inconnue arrive ici */}
+                        <Route path="*" element={<NotFound/>}/>
                     </Routes>
                     </div>
                     <TrustBadges/>
