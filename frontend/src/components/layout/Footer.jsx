@@ -1,4 +1,4 @@
-import logo from '../../assets/images/logos/leTempsDuneTasse_logo_2.png'
+import logo from '../../assets/images/logos/leTempsDuneTasse_logo.png'
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { CLIENT_PATHS } from "../../routes/paths.js";
 import scrollToSection from "../../helper/scrollToSection.js";
@@ -24,7 +24,7 @@ const Footer = () => {
             <div className="footer-top flex flex-wrap justify-content-space-between p-right-50px">
                 {/* Colonne marque */}
                 <div className="footer-brand flex m-0 gap-20px align-items-center">
-                    <img src={logo} alt="Le temps d'une tasse" className="h-150px "/>
+                    <img src={logo} alt="Le temps d'une tasse" className="footer-logo"/>
                     <div className="flex flex-direction-column">
                     <p className="footer-text m-top-20px w-200px">
                         Brûlerie artisanale en Provence. Grains sélectionnés à la source, torréfiés avec soin, livrés

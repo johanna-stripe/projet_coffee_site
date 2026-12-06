@@ -85,7 +85,7 @@
         grid-area: logo;
         justify-self: center;
     }
-    .navBar .logo img { height: 60px; }
+    .navBar .logo img { height: 80px; }
 
     .navBar .navBar-actions > p { display: none; } /* message de bienvenue : pas la place */
     .navBar .navBar-actions { margin: 0; }
@@ -137,13 +137,16 @@
         gap: 24px;
         margin: 0 20px;
     }
-    .selection-card { width: 100%; max-width: 340px; box-sizing: border-box; }
+    .selection-card { width: 100%; max-width: 340px; box-sizing: border-box; padding: 20px 24px; } /* moins de blanc en haut et en bas */
+    .selection-card-img { width: 110px; height: 110px; margin-bottom: 8px; }
+    .explore_section > div:last-child { gap: 16px; }
 
     /* ---------- Histoire : image au-dessus du texte ---------- */
     #brulerie { flex-direction: column; min-height: 0; }
     /* width: 100% : l'image occupe toute la largeur de l'écran */
     #brulerie > div:first-child { flex: none; width: 100%; margin: 0; height: 320px; justify-content: center; }
-    #brulerie > div:first-child img { width: 100%; }
+    /* photo en portrait : on cadre sur les mains qui tiennent les grains (bas de l'image), pas sur le centre */
+    #brulerie > div:first-child img { width: 100%; object-position: center 82%; }
     #brulerie > div:last-child {
         margin: 0;
         padding: 30px 20px 40px;
@@ -170,8 +173,14 @@
     .trust-badge__text { margin-top: 4px; }
 
     /* ---------- Footer ---------- */
-    .site-footer .footer-top { flex-direction: column; gap: 32px; padding-right: 0; }
-    .site-footer .footer-brand { flex-wrap: wrap; }
+    /* Boutique et Informations côte à côte ; la marque prend toute la ligne au-dessus */
+    footer.site-footer { padding: 20px; }
+    .site-footer .footer-top { flex-direction: row; flex-wrap: wrap; gap: 16px 20px; padding-right: 0; }
+    .site-footer .footer-brand { flex: 1 1 100%; max-width: none; } /* logo et texte centrés (voir style.css) */
+    .site-footer .footer-logo { width: 220px; }
+    .site-footer .footer-nav { flex: 1 1 120px; }
+    .site-footer .footer-title { margin: 0 0 10px; }
+    .site-footer .footer-divider { margin: 20px 0 12px; }
     .site-footer .footer-bottom { flex-direction: column; gap: 12px; text-align: center; }
     .site-footer .footer-payments { flex-wrap: wrap; justify-content: center; }
 
@@ -238,7 +247,7 @@
     /* !important : sans lui, les classes des composants (plus prioritaires) gagnent */
     input:not([type="checkbox"], [type="radio"]), select, textarea { font-size: 16px !important; }
 
-    .navBar .logo img { height: 48px; }
+    .navBar .logo img { height: 72px; }
 
     .slider { height: max(380px, 31.7em); }
     .slider-text .slider-title { font-size: 2em; }
